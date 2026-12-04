@@ -24,4 +24,4 @@ pip install -r requirements.txt  # if present
 
 ## Repo
 
-Public GitHub repo (URL TBD — owner will add it here after `gh repo create`).
+Public: https://github.com/SameerJain/368FinalFolder

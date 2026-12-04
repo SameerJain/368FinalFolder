@@ -31,7 +31,7 @@ python app.py
 Open http://127.0.0.1:5000 in your browser. Choose a resume and a job from
 the library and select **Load selected samples**, or paste text/upload
 .txt/.pdf/.docx files. Pick the model name and press Review. The small
-baseline pair in `samples/` is used for the first try and evaluation.
+baseline pair in `samples/` is available for a first try.
 
 Note: without Ollama running, the app still works but returns a plain
 keyword comparison labeled "Keyword draft (no LLM)" instead of an LLM review.
@@ -51,6 +51,8 @@ keyword comparison labeled "Keyword draft (no LLM)" instead of an LLM review.
 - `data/import_resume_library.py` — converts the source CSV to the app library
 - The sample picker (`POST /load-sample`) loads from `data/`
 - `eval/test_pairs.py` — runs 5 resume/job pairs, saves `eval/results.json`
+- `annotated/` — study copy of the code with how-it-works explanations
+  (start at `annotated/README.md`; never edit these to fix the app)
 - `eval/test_reviewer.py` — checks malformed LLM skill lists are sanitized
 
 ## Sample data (for the LLM to look at)
@@ -77,8 +79,10 @@ teaching, and healthcare resume examples against sourced internships. See
   its prompt and fallback are in `reviewer.py`.
 - Evaluation: `eval/test_pairs.py` runs five pairs from the 2,484-resume library;
   latest raw results and analysis are in `eval/results.json` and `eval/EVAL.md`.
-- Report: `report.md` contains all 10 report sections; Role 1 contribution is in
-  `contribution_role1.md`.
+  Latest run: all 5 used the real model; scores 45/45/55/45/45 and latency
+  102–424 s. Output shape is unit-tested; see `eval/EVAL.md` for limits.
+- Report: `report.md` contains all 10 report sections (PDF builds to 5 pages);
+  Role 1 contribution is in `contribution_role1.md`.
 - Role 1 contribution summary: see `contribution_role1.md`.
 
 ## Submission (UBLearns, due Dec 7)

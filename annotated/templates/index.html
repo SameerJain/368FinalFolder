@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Resume Reviewer{% endblock %}
+{% block content %}
+{# HOW THIS PAGE WORKS (study guide):
+   A Jinja template is HTML with {{ ... }} holes. Flask fills each hole with
+   the values render_template() was given (see app.py). Key mechanics here:
+   - {{ resume_text }} inside <textarea> re-shows what the user typed, so a
+     submitted form never wipes their input. (Autoescaping turns any " or <
+     they typed into safe codes, so this cannot break the page.)
+   - enctype="multipart/form-data" on the review form is REQUIRED for file
+     uploads. Without it, request.files arrives empty and only pasted text
+     works. The small load-sample form has no files, so it omits it.
+   - url_for('index') builds the URL from the function name in app.py. Rename
+     the function and every form still points at the right place.
+   - {% if result %} ... {% endif %}: the results section only exists after a
+     review. First visit? result is None, so the visitor sees just the form.
+   - {% for skill in result.matching_skills %}: one <li> per item. Empty list?
+     the {% else %}-style fallback line below it explains why.
+   - The improve form's hidden inputs smuggle the full resume/job text to
+     /improve, because the server stores nothing between visits. #}
+<h1>AI Resume Reviewer</h1>
+<p class="hint">
+  Paste text or upload a file for each side, then press Review.
+  Accepts .txt, .pdf, and .docx. Files are read in your browser session only.
+</p>
+
+<form action="{{ url_for('load_sample') }}" method="post" class="sample-picker">
+  <label for="resume_sample">Load from library</label>
+  <select id="resume_sample" name="resume_sample">
+    <option value="">Choose a resume</option>
+    {% for filename, label in resumes %}<option value="{{ filename }}">{{ label }}</option>{% endfor %}
+  </select>
+  <select name="job_sample" aria-label="Choose a job description">
+    <option value="">Choose a job</option>
+    {% for filename, label in jobs %}<option value="{{ filename }}">{{ label }}</option>{% endfor %}
+  </select>
+  <button type="submit">Load selected samples</button>
+</form>
+
+{% if error %}
+<p class="notice error" role="alert">{{ error }}</p>
+{% endif %}
+
+<form action="{{ url_for('index') }}" method="post" enctype="multipart/form-data">
+  <div class="two-col">
+    <div>
+      <label for="resume_text">Resume</label>
+      <textarea id="resume_text" name="resume_text" rows="12"
+        placeholder="Paste resume text here, or upload a file below.">{{ resume_text }}</textarea>
+      <label for="resume_file">Resume file (.txt, .pdf, .docx)</label>
+      <input id="resume_file" type="file" name="resume_file" accept=".txt,.pdf,.docx">
+    </div>
+    <div>
+      <label for="job_text">Job description</label>
+      <textarea id="job_text" name="job_text" rows="12"
+        placeholder="Paste the job description here, or upload a file below.">{{ job_text }}</textarea>
+      <label for="job_file">Job file (.txt, .pdf, .docx)</label>
+      <input id="job_file" type="file" name="job_file" accept=".txt,.pdf,.docx">
+    </div>
+  </div>
+
+  <label for="model">Ollama model (must be pulled locally, e.g. qwen3:4b)</label>
+  <input id="model" type="text" name="model" value="{{ model }}">
+
+  <button type="submit">Review resume</button>
+</form>
+
+{% if result %}
+<section class="panel" aria-label="Review results">
+  <div class="title-row">
+    <h2>Results</h2>
+    <span class="status {{ 'passed' if result.llm_used else 'not-submitted' }}">
+      {{ 'LLM review' if result.llm_used else 'Keyword draft (no LLM)' }}
+    </span>
+  </div>
+
+  <h3>Match score: {{ result.match_score }} / 100</h3>
+  <p class="hint">{{ result.score_note }}</p>
+
+  <h3>Overall assessment</h3>
+  <p>{{ result.overall }}</p>
+
+  <h3>Matching skills</h3>
+  {% if result.matching_skills %}
+  <ul>{% for skill in result.matching_skills %}<li>{{ skill }}</li>{% endfor %}</ul>
+  {% else %}
+  <p class="hint">None of the listed job skills were found on the resume.</p>
+  {% endif %}
+
+  <h3>Missing or unclear qualifications</h3>
+  {% if result.missing_skills %}
+  <ul>{% for skill in result.missing_skills %}<li>{{ skill }}</li>{% endfor %}</ul>
+  {% else %}
+  <p class="hint">Nothing missing from the skill list.</p>
+  {% endif %}
+
+  <h3>Relevant experience and projects</h3>
+  <p>{{ result.experience }}</p>
+
+  <h3>Recommendations</h3>
+  <ul>{% for item in result.recommendations %}<li>{{ item }}</li>{% endfor %}</ul>
+
+  <h3>Suggested keywords</h3>
+  {% if result.keywords %}
+  <p>{{ result.keywords | join(', ') }}</p>
+  {% else %}
+  <p class="hint">No extra keywords suggested.</p>
+  {% endif %}
+</section>
+
+<section class="panel" aria-label="Improve a section">
+  <h2>Improve a section (Option B)</h2>
+  <p class="hint">Pick a section and get a rewrite that uses only facts already on your resume.</p>
+  <form action="{{ url_for('improve') }}" method="post">
+    <input type="hidden" name="resume_text" value="{{ resume_text }}">
+    <input type="hidden" name="job_text" value="{{ job_text }}">
+    <input type="hidden" name="model" value="{{ model }}">
+    <label for="section">Section to improve</label>
+    <select id="section" name="section">
+      {% for name in sections %}
+      <option value="{{ name }}">{{ name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Rewrite section</button>
+  </form>
+
+  {% if improvement %}
+  <h3>Rewritten {{ improvement.section }}
+    <span class="status {{ 'passed' if improvement.llm_used else 'not-submitted' }}">
+      {{ 'LLM rewrite' if improvement.llm_used else 'No LLM' }}
+    </span>
+  </h3>
+  {% if improvement.improved %}
+  <pre class="prose">{{ improvement.improved }}</pre>
+  {% endif %}
+  <h3>What changed and why</h3>
+  <p>{{ improvement.why }}</p>
+  {% if improvement.keywords %}
+  <h3>Job keywords worked in</h3>
+  <p>{{ improvement.keywords | join(', ') }}</p>
+  {% endif %}
+  {% endif %}
+</section>
+
+<section class="panel" aria-label="Inputs used">
+  <h2>What was reviewed</h2>
+  <div class="two-col">
+    <div>
+      <h3>Resume text</h3>
+      <pre class="prose">{{ resume_text }}</pre>
+    </div>
+    <div>
+      <h3>Job description text</h3>
+      <pre class="prose">{{ job_text }}</pre>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

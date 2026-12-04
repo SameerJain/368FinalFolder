@@ -1,0 +1,24 @@
+Source: public internship posting by Constellation Space, retrieved December 2026.
+URL: https://jobs.ashbyhq.com/constellationspace/b763d4ba-7b77-479b-89a0-f632d9d02f4a/
+Trimmed to role-relevant sections for class testing.
+
+---
+
+Software Engineering Intern (Winter/Spring) — Constellation Space, Seattle
+
+Work on the ConstellationOS platform. Interns own a project from design through
+deployed code in areas such as backend services, simulation, machine learning,
+or developer tools.
+
+RESPONSIBILITIES
+- Build and ship a scoped feature or tool on the platform
+- Write tested, reviewed code and document it
+- Help with data pipelines or simulation environments
+- Present the work to the team at the end of the term
+
+QUALIFICATIONS
+- Pursuing a B.S. or M.S. in Computer Science, Engineering, or a related field
+- Strong programming skills in Python, Go, C++, or a similar language
+- Coursework or projects in systems, networking, or machine learning are useful
+- Able to work on-site in Seattle for the full internship term
+- U.S. person required by the posting (ITAR)

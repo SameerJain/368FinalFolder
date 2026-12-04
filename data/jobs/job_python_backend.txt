@@ -1,5 +1,6 @@
 Source: public internship posting by First Resonance (jobs.ashbyhq.com),
 retrieved December 2026. Trimmed to role-relevant sections for class testing.
+URL: https://jobs.ashbyhq.com/first-resonance/0c88b508-432d-442d-aa5f-486e08aaf5a7
 Company name kept so test results read realistically.
 
 ---

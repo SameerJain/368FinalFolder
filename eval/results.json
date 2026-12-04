@@ -4,99 +4,144 @@
     "resume": "data/resumes/resume_backend.txt",
     "job": "data/jobs/job_python_backend.txt",
     "expectation": "strong match (Python/SQL/Docker overlap)",
-    "match_score": 40,
-    "llm_used": false,
-    "seconds": 2.2,
+    "match_score": 65,
+    "llm_used": true,
+    "seconds": 126.8,
     "matching_skills": [
-      "python",
-      "git"
+      "Python",
+      "SQL",
+      "PostgreSQL",
+      "Flask",
+      "SQLAlchemy",
+      "Docker",
+      "Git",
+      "Pytest",
+      "teamwork",
+      "communication"
     ],
     "missing_skills": [
-      "typescript",
-      "react",
-      "aws"
+      "TypeScript",
+      "Kubernetes",
+      "AWS",
+      "GraphQL",
+      "Next.js",
+      "Airflow",
+      "CI/CD pipelines",
+      "Infrastructure as code"
     ],
-    "overall": "Keyword-based draft review (LLM not connected yet). Found 2 of 5 job skills on the resume."
+    "overall": "Priya's resume shows strong technical skills in Python and web development with relevant coursework and projects, but lacks direct experience with modern stack components like TypeScript, Kubernetes, and AWS. The teaching assistant role demonstrates communication and debugging skills, but the internship focuses on end-to-end project ownership in a production environment."
   },
   {
     "pair": "frontend-strong",
     "resume": "data/resumes/resume_frontend.txt",
     "job": "data/jobs/job_fullstack.txt",
     "expectation": "strong match (React/TS overlap)",
-    "match_score": 100,
-    "llm_used": false,
-    "seconds": 2.1,
+    "match_score": 65,
+    "llm_used": true,
+    "seconds": 119.3,
     "matching_skills": [
-      "python",
-      "typescript",
-      "sql",
-      "react"
+      "React",
+      "TypeScript",
+      "Node",
+      "JavaScript",
+      "HTML",
+      "CSS",
+      "Git",
+      "communication",
+      "teamwork"
     ],
-    "missing_skills": [],
-    "overall": "Keyword-based draft review (LLM not connected yet). Found 4 of 4 job skills on the resume."
+    "missing_skills": [
+      "SQL",
+      "Python",
+      "Data models",
+      "AI agents",
+      "SAP and Salesforce data systems"
+    ],
+    "overall": "The resume shows strong foundational skills in web development with relevant coursework and projects using React, TypeScript, and Node, but lacks direct experience with backend systems like Python or SQL as mentioned in the job description. The freelance work demonstrates basic web maintenance skills, yet the resume does not explicitly highlight any experience with data models, AI agents, or complex data systems. The student's technical skills align partially with the job's requirements but fall short in areas like SQL and data modeling."
   },
   {
     "pair": "frontend-vs-backend",
     "resume": "data/resumes/resume_frontend.txt",
     "job": "data/jobs/job_python_backend.txt",
     "expectation": "weak match (missing SQL/Docker)",
-    "match_score": 80,
-    "llm_used": false,
-    "seconds": 2.3,
+    "match_score": 65,
+    "llm_used": true,
+    "seconds": 105.2,
     "matching_skills": [
-      "python",
-      "typescript",
-      "react",
-      "git"
+      "JavaScript",
+      "TypeScript",
+      "React",
+      "HTML",
+      "CSS",
+      "Node",
+      "Git",
+      "communication",
+      "teamwork"
     ],
     "missing_skills": [
-      "aws"
+      "Python",
+      "SQL",
+      "PostgreSQL",
+      "AWS",
+      "Kubernetes",
+      "CI/CD pipelines",
+      "GraphQL API",
+      "testing frameworks (Pytest, Jest)"
     ],
-    "overall": "Keyword-based draft review (LLM not connected yet). Found 4 of 5 job skills on the resume."
+    "overall": "The resume shows strong foundational skills in web development and relevant coursework but lacks direct experience with the stack and responsibilities required for this internship, such as Python backend development and end-to-end project ownership."
   },
   {
     "pair": "backend-vs-fullstack",
     "resume": "data/resumes/resume_backend.txt",
     "job": "data/jobs/job_fullstack.txt",
     "expectation": "medium match (missing React/TS)",
-    "match_score": 50,
-    "llm_used": false,
-    "seconds": 2.1,
+    "match_score": 65,
+    "llm_used": true,
+    "seconds": 122.4,
     "matching_skills": [
-      "python",
-      "sql"
+      "Python",
+      "SQL",
+      "Docker",
+      "Git",
+      "PostgreSQL",
+      "Flask",
+      "teamwork",
+      "communication"
     ],
     "missing_skills": [
-      "typescript",
-      "react"
+      "React",
+      "TypeScript",
+      "AI agents",
+      "LLMs",
+      "SAP",
+      "Salesforce"
     ],
-    "overall": "Keyword-based draft review (LLM not connected yet). Found 2 of 4 job skills on the resume."
+    "overall": "Priya's resume shows strong technical skills in Python, SQL, and web development with relevant projects like a Flask-based Study Group Finder and a Log Analyzer script. However, the resume lacks explicit mention of modern full-stack frameworks like React or TypeScript, which are emphasized in the job description. Her experience as a Teaching Assistant and IT Support Assistant demonstrates problem-solving and communication skills but doesn't align with building end-to-end AI agent features."
   },
   {
     "pair": "baseline",
     "resume": "samples/sample_resume.txt",
     "job": "samples/sample_job.txt",
     "expectation": "strong match (generalist vs web intern)",
-    "match_score": 77,
-    "llm_used": false,
-    "seconds": 2.1,
+    "match_score": 75,
+    "llm_used": true,
+    "seconds": 100.7,
     "matching_skills": [
-      "python",
-      "javascript",
-      "sql",
-      "html",
-      "css",
-      "flask",
-      "git",
-      "linux",
+      "Python",
+      "SQL",
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Git",
+      "Linux",
       "communication",
       "teamwork"
     ],
     "missing_skills": [
-      "react",
-      "fastapi",
-      "docker"
+      "Flask",
+      "React basics",
+      "Docker"
     ],
-    "overall": "Keyword-based draft review (LLM not connected yet). Found 10 of 13 job skills on the resume."
+    "overall": "Alex Rivera's resume shows strong alignment with the software engineering intern role through relevant technical skills like Python, SQL, and web technologies. However, the lack of explicit experience with Flask or React basics and the focus on academic projects rather than professional contributions may limit the fit."
   }
 ]

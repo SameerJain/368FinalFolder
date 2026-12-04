@@ -28,9 +28,10 @@ When the checker says ready, start the app:
 python app.py
 ```
 
-Open http://127.0.0.1:5000 in your browser. Paste a resume and a job
-description (or upload .txt/.pdf/.docx files), pick the model name,
-and press Review. Two sample files in `samples/` work for a first try.
+Open http://127.0.0.1:5000 in your browser. Choose a resume and a job from
+the library and select **Load selected samples**, or paste text/upload
+.txt/.pdf/.docx files. Pick the model name and press Review. The small
+baseline pair in `samples/` is used for the first try and evaluation.
 
 Note: without Ollama running, the app still works but returns a plain
 keyword comparison labeled "Keyword draft (no LLM)" instead of an LLM review.
@@ -43,15 +44,18 @@ keyword comparison labeled "Keyword draft (no LLM)" instead of an LLM review.
 - `check_setup.py` — verifies Python, packages, Ollama, and model
 - `templates/` — one page (`index.html`) on a shared layout (`base.html`)
 - `static/style.css` — all styling, no framework
-- `samples/` — baseline demo pair used by the eval harness
-- `data/resumes/` (15 files) + `data/jobs/` (8 files) — the test library;
+- `samples/` — one small, fictional baseline demo pair
+- `data/resumes/` (15 files) + `data/jobs/` (8 files) — fictional resumes and
+  real, sourced public job postings used by the app library;
   the app's sample picker (`POST /load-sample`) loads straight from it
 - `eval/test_pairs.py` — runs 5 resume/job pairs, saves `eval/results.json`
 
 ## Sample data (for the LLM to look at)
 
 The `data/` library is what the app pulls from — the sample picker on the
-front page loads any of these straight into the form:
+front page loads any of these straight into the form. Resume text is fully
+fictional. Job descriptions are real public postings, trimmed to relevant
+sections with a source URL and retrieval date at the top of each file.
 
 - `data/resumes/` (15): backend, frontend, fullstack, data analyst,
   data engineer, ML (x2), mobile, devops, security, QA, design,
@@ -82,6 +86,13 @@ resumes are invented (fake names, fake emails).
   results page with match score + disclaimer. Done.
 - Advanced feature: Option B verified with the real LLM (Projects rewrite
   used only resume facts, no invented experience; ~2 min per call).
+- Evaluation: 5 pairs run on the real model (`eval/results.json`, `eval/EVAL.md`).
+  Honest findings: skill lists accurate, but scores cluster at 65 regardless of
+  fit, and 2 runs had a stray integer in a skill list.
+- Report: `report.md` draft (all 10 required sections) + `contribution_role1.md`.
+  Convert report to PDF and add screenshots before UBLearns submission.
+- Evaluation and final report: see `EVAL.md` and `report.md`.
+- Role 1 contribution summary: see `contribution_role1.md`.
 
 ## Team workflow
 

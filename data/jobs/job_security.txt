@@ -1,5 +1,6 @@
 Source: public internship posting by Semgrep (jobs.ashbyhq.com),
 retrieved December 2026. Trimmed to role-relevant sections for class testing.
+URL: https://jobs.ashbyhq.com/semgrep/8e64dc7f-e925-4361-86d5-b01ee518c987
 Company name kept so test results read realistically.
 
 ---

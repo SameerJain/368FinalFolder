@@ -1,5 +1,6 @@
 Source: public internship posting by Tessera Labs (jobs.ashbyhq.com),
 retrieved December 2026. Trimmed to role-relevant sections for class testing.
+URL: https://jobs.ashbyhq.com/tessera-labs/892bb150-8c98-47f4-a8b6-93633ecb2ea7
 Company name kept so test results read realistically.
 
 ---

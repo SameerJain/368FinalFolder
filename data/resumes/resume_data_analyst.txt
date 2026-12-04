@@ -1,0 +1,17 @@
+SYNTHETIC RESUME — fictional candidate, created for class evaluation.
+
+Jordan Lee | Buffalo, NY | jordan.lee@example.test
+Computer Science student, expected graduation May 2027
+
+SUMMARY
+Entry-level data analyst interested in turning operational data into clear decisions. Comfortable with SQL, Python, Excel, and presenting findings to nontechnical teammates.
+
+PROJECTS
+Retail Orders Analysis (Python, pandas, SQL): cleaned 18,000 fictional order rows, checked missing values and duplicates, and wrote SQL queries comparing monthly sales and return rates. Built a Power BI dashboard with product and region filters; documented assumptions and validation steps.
+Campus Transit Survey (Excel, statistics): summarized 240 synthetic survey responses, compared commute patterns by class year, and presented limitations and recommendations to a four-person student group.
+
+EXPERIENCE
+Student Technology Assistant, fictional campus lab, Sep 2025–present: track support requests in spreadsheets, reconcile weekly totals, and write short process notes. Collaborate with staff to resolve data-entry discrepancies.
+
+SKILLS
+SQL, Python, pandas, Excel, Power BI, data cleaning, statistics, visualization, written communication, Git

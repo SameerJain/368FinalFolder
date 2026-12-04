@@ -1,0 +1,21 @@
+Tom Becker (SYNTHETIC sample — not a real person)
+tom.becker.sample@example.com | (555) 016-9902 | Buffalo, NY | github.com/sample-tbecker
+
+EDUCATION
+B.S. Computer Science, State University, expected 2026. GPA 3.3.
+Courses: Operating Systems, Networking, Databases.
+
+TECHNICAL SKILLS
+Linux, Docker, Python, SQL, Git, AWS, communication, teamwork
+
+PROJECTS
+Dorm Server Setup (Linux, Docker) — Deployed a club file-share on a donated
+machine with automated backups. Wrote a setup doc so next year's officers
+can redo it in an hour.
+Uptime Checker (Python) — Pings club websites every 10 minutes and posts
+alerts to chat. Caught two real outages.
+
+EXPERIENCE
+Computer Lab Assistant (2024–present)
+- Image machines, reset accounts, document fixes. Testing mindset daily.
+Grocery Stocker (summers) — reliable shift work, teamwork.

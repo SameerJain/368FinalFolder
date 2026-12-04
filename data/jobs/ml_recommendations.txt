@@ -1,0 +1,29 @@
+Source: public internship posting by Hook Music (jobs.ashbyhq.com),
+retrieved December 2026. Trimmed to role-relevant sections for class testing.
+
+---
+
+Machine Learning Engineering Intern, Recommendation Systems — Hook Music (Remote)
+
+Help build personalized music recommendations for a social music platform:
+content discovery, ranking, and remix-friendly fan experiences.
+
+RESPONSIBILITIES
+- Develop recommendation models: implement and experiment with ML models for
+  personalization, content discovery, and ranking
+- Build data pipelines: process datasets, extract features, prepare training data
+- Experiment and optimize: train, benchmark, and evaluate recommendation approaches
+- Build ML prototypes in Python with PyTorch or scikit-learn
+- Test approaches with engineering and product; document findings
+
+QUALIFICATIONS
+- Pursuing a degree in CS, ML, Data Science, Statistics, or related field
+- Strong Python; familiarity with NumPy and pandas
+- Foundational ML, statistics, and data analysis knowledge
+- Hands-on experience with at least one ML framework, preferably PyTorch
+- Interest in recommendation systems, retrieval, ranking, personalization
+
+BONUS
+- Academic/personal ML or recommender projects; collaborative filtering,
+  content-based filtering, or embeddings
+- SQL, real-world datasets, or user interaction data; model evaluation habits

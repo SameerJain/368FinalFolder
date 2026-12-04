@@ -1,0 +1,18 @@
+SYNTHETIC JOB DESCRIPTION — fictional employer and role for class evaluation.
+
+Data Engineering Intern — Northstar Learning (fictional)
+
+Help build reliable data pipelines that support product reporting and internal tools.
+
+RESPONSIBILITIES
+- Write Python jobs to ingest and validate structured data
+- Use SQL and PostgreSQL to transform and query records
+- Monitor data quality and document pipeline behavior
+- Work with engineers to maintain APIs and containerized services
+- Add tests, logs, and clear operational notes
+
+QUALIFICATIONS
+- Pursuing Computer Science, Data Engineering, or related study
+- Familiarity with Python, SQL, Git, and Linux
+- Exposure to Docker, ETL concepts, relational databases, or cloud data tools
+- Careful debugging and clear written communication

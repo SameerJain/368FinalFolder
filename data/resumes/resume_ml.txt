@@ -1,0 +1,17 @@
+SYNTHETIC RESUME — fictional candidate, created for class evaluation.
+
+Casey Morgan | Rochester, NY | casey.morgan@example.test
+Data Science student, expected graduation May 2027
+
+SUMMARY
+Student machine learning engineer with project experience in Python, scikit-learn, PyTorch, feature preparation, and offline model evaluation.
+
+PROJECTS
+Music Discovery Prototype (Python, pandas, scikit-learn): built a content-based recommender over a fictional catalog of 2,400 tracks using TF-IDF features. Compared cosine similarity recommendations with a popularity baseline and reported precision at 10 on a held-out synthetic set. Wrote a reproducible evaluation script.
+Image Classifier Study (PyTorch, NumPy): trained a small convolutional network on a public educational dataset, tracked validation accuracy, and documented overfitting and class imbalance. Worked with two classmates using Git branches and code review.
+
+EXPERIENCE
+Undergraduate Research Assistant, fictional computing lab, Jan–Aug 2026: prepared CSV data, checked experiment outputs, and summarized results for weekly meetings.
+
+SKILLS
+Python, PyTorch, scikit-learn, pandas, NumPy, machine learning, statistics, feature engineering, model evaluation, SQL, Git

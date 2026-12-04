@@ -1,0 +1,30 @@
+Source: public internship posting by Tessera Labs (jobs.ashbyhq.com),
+retrieved December 2026. Trimmed to role-relevant sections for class testing.
+Company name kept so test results read realistically.
+
+---
+
+Software Engineering Intern, Full Stack — Tessera Labs (San Jose / NY / Remote)
+
+Help build Tessera Mosaic, where AI agents work alongside people. Real
+ownership end to end: from interfaces for understanding agents to the data
+and backend systems behind them. 10-12 weeks, up to 40 hrs/week.
+
+WHAT YOU'LL DO
+- Build product features in React and TypeScript on the frontend and/or
+  Python on the backend, including APIs, data models, and services
+- Take problems from a rough starting point to shipped
+- Build tools that make AI agents understandable and controllable
+- Work with data from systems like SAP and Salesforce, including complex
+  data models and real-world edge cases
+
+WHAT WE'RE LOOKING FOR
+- Experience building software through class projects, side projects, or a
+  previous internship (any language)
+- Some comfort with data: SQL and how tables relate to each other
+- Learn quickly, make progress without being told exactly what to do
+- Explain thinking clearly and ask questions early
+
+NICE TO HAVE
+- Built something with LLMs or agents
+- Familiarity with React, TypeScript, or Python (most of the stack)

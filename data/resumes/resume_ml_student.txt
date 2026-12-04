@@ -1,0 +1,21 @@
+Dev Patel (SYNTHETIC sample — not a real person)
+dev.patel.sample@example.com | (555) 019-7310 | Buffalo, NY | github.com/sample-dpatel
+
+EDUCATION
+B.S. Computer Science, State University, expected 2026. GPA 3.8.
+Courses: Machine Learning, Linear Algebra, Probability, Data Structures.
+
+TECHNICAL SKILLS
+Python, PyTorch, scikit-learn, NumPy, pandas, SQL, Git, communication
+
+PROJECTS
+Movie Recommender (Python, scikit-learn) — Built collaborative-filtering
+recommendations on a public ratings dataset. Compared two approaches and
+measured precision; wrote up which won and why.
+Digit Classifier (PyTorch) — Trained a small neural net on handwritten digits
+to 97% accuracy. Tried three learning rates and reported the tradeoff.
+
+EXPERIENCE
+ML Reading Group Organizer, CS Club (2025)
+- Lead weekly paper discussions for 10 students; summarize each paper in one page.
+Grader, Intro to Programming (2024) — graded Python assignments, teamwork.

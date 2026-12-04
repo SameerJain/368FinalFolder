@@ -1,0 +1,17 @@
+Software Engineering Intern (Summer) — Sample Posting
+
+We are looking for a software engineering intern to join our web team.
+
+Required:
+- Python and SQL for backend tasks
+- HTML, CSS, and JavaScript for small frontend fixes
+- Git for version control
+- Linux command line comfort
+- Communication and teamwork in an agile team
+
+Nice to have:
+- Flask or FastAPI experience
+- React basics
+- Docker familiarity
+
+You will build small features, fix bugs, and write tests with a mentor.

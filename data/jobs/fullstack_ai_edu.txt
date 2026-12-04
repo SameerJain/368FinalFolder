@@ -1,0 +1,29 @@
+Source: public internship posting by Kira (jobs.ashbyhq.com),
+retrieved December 2026. Trimmed to role-relevant sections for class testing.
+
+---
+
+Software Engineering Intern (Winter) — Kira, New York or San Francisco (Hybrid)
+
+Build the AI-native platform for education: AI-generated content, grading and
+feedback systems, personalized learning. 12 weeks owning a shipped piece of
+production, not an isolated intern project.
+
+WHAT YOU'LL WORK ON
+- AI-powered grading and feedback systems
+- Student/teacher product surfaces (dashboards, workflows)
+- Internal tools for curriculum and operations teams
+- Infrastructure for LLM features (evals, prompt iteration, reliability)
+
+STACK: TypeScript, React, Next.js frontend; Node, Python backend; APIs, databases
+
+WHAT YOU'LL DO
+- Own a scoped project with a clear user outcome, ship it end to end
+- Write production-quality code: reviewed, tested, deployed
+- Join design discussions and code reviews; clarify requirements with product/design
+- Debug real issues; improve reliability; contribute to AI features
+
+LOOKING FOR
+- Undergraduate CS (or related); strong data structures/algorithms/systems
+- Shipped non-trivial projects end to end; comfortable across the stack
+- Independent, high ownership; clear structured thinking and writing

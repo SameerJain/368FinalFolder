@@ -1,0 +1,23 @@
+Alex Rivera (synthetic sample — not a real person)
+alex.rivera.sample@example.com | (555) 010-2030 | Buffalo, NY
+
+SUMMARY
+Junior CS student with Python and web experience. Looking for a software intern role.
+
+SKILLS
+Python, Java, SQL, HTML, CSS, JavaScript, Git, Linux, communication, teamwork
+
+PROJECTS
+Campus Event Planner (Flask, SQL) — Built a small event signup app with login,
+forms, and a SQLite database. Deployed for a class demo.
+Data Cleanup Script (Python) — Wrote a script that cleaned and summarized
+500 rows of club survey data.
+
+EXPERIENCE
+IT Help Desk Assistant, Campus Library (2024–present)
+- Helped students with account and printing issues.
+- Wrote a short troubleshooting guide used by 6 student workers.
+
+EDUCATION
+B.S. Computer Science (in progress), State University, expected 2027
+Relevant courses: Data Structures, Databases, Intro to AI

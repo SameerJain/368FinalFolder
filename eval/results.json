@@ -1,0 +1,102 @@
+[
+  {
+    "pair": "backend-strong",
+    "resume": "data/resumes/resume_backend.txt",
+    "job": "data/jobs/job_python_backend.txt",
+    "expectation": "strong match (Python/SQL/Docker overlap)",
+    "match_score": 40,
+    "llm_used": false,
+    "seconds": 2.2,
+    "matching_skills": [
+      "python",
+      "git"
+    ],
+    "missing_skills": [
+      "typescript",
+      "react",
+      "aws"
+    ],
+    "overall": "Keyword-based draft review (LLM not connected yet). Found 2 of 5 job skills on the resume."
+  },
+  {
+    "pair": "frontend-strong",
+    "resume": "data/resumes/resume_frontend.txt",
+    "job": "data/jobs/job_fullstack.txt",
+    "expectation": "strong match (React/TS overlap)",
+    "match_score": 100,
+    "llm_used": false,
+    "seconds": 2.1,
+    "matching_skills": [
+      "python",
+      "typescript",
+      "sql",
+      "react"
+    ],
+    "missing_skills": [],
+    "overall": "Keyword-based draft review (LLM not connected yet). Found 4 of 4 job skills on the resume."
+  },
+  {
+    "pair": "frontend-vs-backend",
+    "resume": "data/resumes/resume_frontend.txt",
+    "job": "data/jobs/job_python_backend.txt",
+    "expectation": "weak match (missing SQL/Docker)",
+    "match_score": 80,
+    "llm_used": false,
+    "seconds": 2.3,
+    "matching_skills": [
+      "python",
+      "typescript",
+      "react",
+      "git"
+    ],
+    "missing_skills": [
+      "aws"
+    ],
+    "overall": "Keyword-based draft review (LLM not connected yet). Found 4 of 5 job skills on the resume."
+  },
+  {
+    "pair": "backend-vs-fullstack",
+    "resume": "data/resumes/resume_backend.txt",
+    "job": "data/jobs/job_fullstack.txt",
+    "expectation": "medium match (missing React/TS)",
+    "match_score": 50,
+    "llm_used": false,
+    "seconds": 2.1,
+    "matching_skills": [
+      "python",
+      "sql"
+    ],
+    "missing_skills": [
+      "typescript",
+      "react"
+    ],
+    "overall": "Keyword-based draft review (LLM not connected yet). Found 2 of 4 job skills on the resume."
+  },
+  {
+    "pair": "baseline",
+    "resume": "samples/sample_resume.txt",
+    "job": "samples/sample_job.txt",
+    "expectation": "strong match (generalist vs web intern)",
+    "match_score": 77,
+    "llm_used": false,
+    "seconds": 2.1,
+    "matching_skills": [
+      "python",
+      "javascript",
+      "sql",
+      "html",
+      "css",
+      "flask",
+      "git",
+      "linux",
+      "communication",
+      "teamwork"
+    ],
+    "missing_skills": [
+      "react",
+      "fastapi",
+      "docker"
+    ],
+    "overall": "Keyword-based draft review (LLM not connected yet). Found 10 of 13 job skills on the resume."
+  }
+]

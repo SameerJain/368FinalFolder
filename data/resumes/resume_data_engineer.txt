@@ -1,0 +1,17 @@
+SYNTHETIC RESUME — fictional candidate, created for class evaluation.
+
+Alex Kim | Amherst, NY | alex.kim@example.test
+Computer Science student, expected graduation May 2027
+
+SUMMARY
+Student software developer interested in data infrastructure, repeatable pipelines, and dependable database systems.
+
+PROJECTS
+Course Metrics Pipeline (Python, SQL, PostgreSQL): ingested fictional CSV exports, validated required fields, normalized records, and loaded clean tables for analysis. Added logging and tests for duplicate IDs and invalid dates.
+Log Explorer (Python, Docker): wrote a command-line tool to summarize sample service logs and package it in a Docker image for classmates.
+
+EXPERIENCE
+Research Computing Helper, fictional campus lab, Jan–Aug 2026: maintained data dictionaries, helped users reproduce analysis steps, and filed clear issue reports.
+
+SKILLS
+Python, SQL, PostgreSQL, Docker, Linux, Git, ETL, data validation, APIs, debugging, teamwork

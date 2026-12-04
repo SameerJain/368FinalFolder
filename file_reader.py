@@ -43,15 +43,23 @@ def read_uploaded_file(upload):
         # PDF: read each page and join them with newlines.
         if PdfReader is None:
             return "[PDF support needs 'pip install pypdf']"
-        reader = PdfReader(upload)
-        pages = [page.extract_text() or "" for page in reader.pages]
+        try:
+            reader = PdfReader(upload)
+            pages = [page.extract_text() or "" for page in reader.pages]
+        except Exception:
+            # Corrupt or scanned-image PDFs cannot be read as text.
+            # Return a message instead of crashing the request (no 500).
+            return "[Could not read this PDF. It may be corrupt or scanned images. Try .txt instead.]"
         text = "\n".join(pages)
 
     elif name.endswith(".docx"):
         # Word document: join every paragraph.
         if docx is None:
             return "[DOCX support needs 'pip install python-docx']"
-        document = docx.Document(upload)
+        try:
+            document = docx.Document(upload)
+        except Exception:
+            return "[Could not read this .docx file. It may be corrupt. Try .txt instead.]"
         text = "\n".join(p.text for p in document.paragraphs)
 
     else:

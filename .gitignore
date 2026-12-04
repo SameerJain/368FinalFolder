@@ -62,3 +62,7 @@ Thumbs.db
 .env.*
 !.env.example
 *.log
+
+# Generated submission files (rebuild with make_pdf.py / make_zip.py)
+report.pdf
+submission/

@@ -44,55 +44,58 @@ keyword comparison labeled "Keyword draft (no LLM)" instead of an LLM review.
 - `check_setup.py` — verifies Python, packages, Ollama, and model
 - `templates/` — one page (`index.html`) on a shared layout (`base.html`)
 - `static/style.css` — all styling, no framework
-- `samples/` — one small, fictional baseline demo pair
-- `data/resumes/` (15 files) + `data/jobs/` (8 files) — fictional resumes and
-  real, sourced public job postings used by the app library;
-  the app's sample picker (`POST /load-sample`) loads straight from it
+- `samples/` — one small baseline pair using public resume/job text
+- `data/resumes/resumes.jsonl` — 2,484 resume examples across 24 occupations
+- `data/jobs/` (8 files) — public internship postings with source URLs
+- `data/README.md` — resume source, license, redaction, and import instructions
+- `data/import_resume_library.py` — converts the source CSV to the app library
+- The sample picker (`POST /load-sample`) loads from `data/`
 - `eval/test_pairs.py` — runs 5 resume/job pairs, saves `eval/results.json`
+- `eval/test_reviewer.py` — checks malformed LLM skill lists are sanitized
 
 ## Sample data (for the LLM to look at)
 
-The `data/` library is what the app pulls from — the sample picker on the
-front page loads any of these straight into the form. Resume text is fully
-fictional. Job descriptions are real public postings, trimmed to relevant
-sections with a source URL and retrieval date at the top of each file.
+The resume library contains human-authored public resume examples from
+LiveCareer, not AI-generated text or actual job applications. It covers 24
+occupations, with contact-like phone and email strings redacted. The source is
+CC0 1.0; see `data/README.md` for attribution and regeneration instructions.
+The eight job descriptions are real public internship postings, trimmed to
+role-relevant sections; each file has its source URL and retrieval date.
 
-- `data/resumes/` (15): backend, frontend, fullstack, data analyst,
-  data engineer, ML (x2), mobile, devops, security, QA, design,
-  career-change, freshman, product analytics — all synthetic (fake names).
-  Covers strong, average, and thin resumes on purpose.
-- `data/jobs/` (8): Python backend (First Resonance), full-stack (Tessera Labs),
-  security (Semgrep), full-stack AI education (Kira), 2x data analyst
-  (Centene, Cafeyn), ML recommendations (Hook Music), data engineer.
-  Real public postings, trimmed, source noted in each file.
-- `samples/`: the baseline demo pair (`sample_resume.txt` + `sample_job.txt`).
-
-Suggested test pairs for Member 3 (each should score differently):
-1. `resume_backend.txt` + `job_python_backend.txt` (expect: strong match)
-2. `resume_frontend.txt` + `job_fullstack.txt` (expect: strong match)
-3. `resume_frontend.txt` + `job_python_backend.txt` (expect: weak, missing SQL/Docker)
-4. `resume_backend.txt` + `job_fullstack.txt` (expect: medium, missing React/TS)
-5. `sample_resume.txt` + `sample_job.txt` (expect: strong, baseline check)
-
-No real people's data anywhere. Job postings are public listings;
-resumes are invented (fake names, fake emails).
+Five evaluation pairs cover information technology, engineering, finance,
+teaching, and healthcare resume examples against sourced internships. See
+`eval/test_pairs.py` and `eval/results.json` for pair IDs and measured output.
 
 ## Status
 
 - Milestone 1: verified. Real LLM review via Ollama (`qwen3:4b`, thinking off)
-  returns structured results in ~2 min (score 85 on the baseline pair,
-  correctly flagged missing React/Docker). Keyword fallback covers outages.
+  returns structured results; keyword fallback covers outages. See
+  `eval/results.json` for the current five-pair run.
 - Milestone 2: Flask interface, .txt/.pdf/.docx uploads, structured
   results page with match score + disclaimer. Done.
-- Advanced feature: Option B verified with the real LLM (Projects rewrite
-  used only resume facts, no invented experience; ~2 min per call).
-- Evaluation: 5 pairs run on the real model (`eval/results.json`, `eval/EVAL.md`).
-  Honest findings: skill lists accurate, but scores cluster at 65 regardless of
-  fit, and 2 runs had a stray integer in a skill list.
-- Report: `report.md` draft (all 10 required sections) + `contribution_role1.md`.
-  Convert report to PDF and add screenshots before UBLearns submission.
-- Evaluation and final report: see `EVAL.md` and `report.md`.
+- Advanced feature: Option B rewrites a chosen section using only resume facts;
+  its prompt and fallback are in `reviewer.py`.
+- Evaluation: `eval/test_pairs.py` runs five pairs from the 2,484-resume library;
+  latest raw results and analysis are in `eval/results.json` and `eval/EVAL.md`.
+- Report: `report.md` contains all 10 report sections; Role 1 contribution is in
+  `contribution_role1.md`.
 - Role 1 contribution summary: see `contribution_role1.md`.
+
+## Submission (UBLearns, due Dec 7)
+
+Three deliverables, all built locally (never pushed):
+
+1. **Source ZIP**: run `python make_zip.py` → `submission/source_code.zip`
+   (code, templates, jobs, samples, eval, plus a 30-record resume sample;
+   the full 16 MB library regenerates via `data/import_resume_library.py`).
+2. **Report PDF**: add screenshots as `shots/form.png`, `shots/results.png`,
+   `shots/improve.png`, fill in member names, run
+   `pip install fpdf2` once, then `python make_pdf.py` → `report.pdf` (5 pages).
+3. **Contribution statements**: `contribution_role1.md` (done, add name/ID),
+   `contribution_member2.md` + `contribution_member3.md` (drafts for them).
+
+Still open before submitting: screenshots, member names/IDs, and the final
+`eval/` numbers once the real-LLM five-pair run finishes.
 
 ## Team workflow
 

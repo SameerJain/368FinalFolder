@@ -123,18 +123,81 @@
 </section>
 {% endif %}
 
+{% if resume_text and job_text %}
+<section id="improve" class="improve" aria-labelledby="improve-title">
+  <div class="results-head">
+    <h2 id="improve-title">Improve a section</h2>
+  </div>
+  <div class="panel">
+    <p class="hint">
+      Pick one part of the resume. The model rewrites it for this job using only
+      facts already on the resume — it should not invent new experience.
+    </p>
+    <form id="improve-form" action="{{ url_for('improve') }}#improve" method="post">
+      <input type="hidden" name="resume_text" value="{{ resume_text }}">
+      <input type="hidden" name="job_text" value="{{ job_text }}">
+      <input type="hidden" name="model" value="{{ model }}">
+      <div class="improve-row">
+        <div>
+          <label for="section">Section</label>
+          <select id="section" name="section">
+            {% for name in sections %}
+            <option value="{{ name }}" {% if improvement and improvement.section == name %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit">Rewrite section</button>
+      </div>
+    </form>
+
+    {% if improvement %}
+    <div class="rewrite">
+      <div class="results-head">
+        <h3>Rewritten {{ improvement.section }}</h3>
+        <span class="badge {{ 'llm' if improvement.llm_used else 'fallback' }}">
+          {{ 'LLM rewrite' if improvement.llm_used else 'No LLM' }}
+        </span>
+      </div>
+      {% if improvement.improved %}
+      <pre class="rewrite-text">{{ improvement.improved }}</pre>
+      {% endif %}
+      <h3>What changed</h3>
+      <p class="measure">{{ improvement.why }}</p>
+      {% if improvement.keywords %}
+      <h3>Keywords used</h3>
+      <ul class="chips">{% for word in improvement.keywords %}<li class="chip">{{ word }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
 <script>
-  // A review can take minutes, so show that the click registered.
-  const form = document.getElementById("review-form");
-  const button = form.querySelector("button[type=submit]");
-  form.addEventListener("submit", () => {
-    button.disabled = true;
-    button.textContent = "Reviewing...";
+  const reviewForm = document.getElementById("review-form");
+  const reviewButton = reviewForm.querySelector("button[type=submit]");
+  reviewForm.addEventListener("submit", () => {
+    reviewButton.disabled = true;
+    reviewButton.textContent = "Reviewing...";
   });
-  // Coming back with the Back button restores the page as it was left, so undo that.
+
+  const improveForm = document.getElementById("improve-form");
+  if (improveForm) {
+    const improveButton = improveForm.querySelector("button[type=submit]");
+    improveForm.addEventListener("submit", () => {
+      improveButton.disabled = true;
+      improveButton.textContent = "Rewriting...";
+    });
+  }
+
   window.addEventListener("pageshow", () => {
-    button.disabled = false;
-    button.textContent = "Review resume";
+    reviewButton.disabled = false;
+    reviewButton.textContent = "Review resume";
+    if (improveForm) {
+      const improveButton = improveForm.querySelector("button[type=submit]");
+      improveButton.disabled = false;
+      improveButton.textContent = "Rewrite section";
+    }
   });
 </script>
 {% endblock %}

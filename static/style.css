@@ -52,12 +52,13 @@ h3 { font-size: 15px; line-height: 1.4; margin: 0 0 10px; }
 
 /* Form */
 label { display: block; font-weight: 600; margin-bottom: 6px; }
-input, textarea {
+input, textarea, select {
   display: block; width: 100%;
   font: inherit; color: inherit; background: var(--surface);
   border: 1px solid var(--field-line); border-radius: 6px;
   padding: 10px 12px; caret-color: var(--green);
 }
+select { cursor: pointer; }
 textarea { resize: vertical; min-height: 14rem; }
 input:hover, textarea:hover { border-color: var(--muted); }
 .file-label { font-size: 14px; font-weight: 500; color: var(--muted); margin: 14px 0 6px; }
@@ -110,6 +111,19 @@ meter { display: block; width: 100%; height: 10px; margin: 12px 0 14px; }
 .evidence q { display: block; margin: 4px 0 0 2px; font-size: 14px; color: var(--muted); }
 .recommendations { margin: 0; padding-left: 22px; }
 .recommendations li + li { margin-top: 8px; }
+
+.improve { margin-top: 40px; scroll-margin-top: 24px; }
+.improve .hint { margin-bottom: 16px; }
+.improve-row {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px;
+}
+.improve-row > div { flex: 1 1 220px; }
+.rewrite { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--line); }
+.rewrite h3 { margin-top: 18px; }
+.rewrite-text {
+  margin: 0; padding: 14px 16px; white-space: pre-wrap; word-break: break-word;
+  font: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
+}
 
 @media (max-width: 760px) {
   main { padding: 24px 16px 64px; }

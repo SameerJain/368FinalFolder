@@ -1,142 +1,140 @@
 {% extends "base.html" %}
-{% block title %}Resume Reviewer{% endblock %}
 {% block content %}
-<h1>AI Resume Reviewer</h1>
-<p class="hint">
-  Paste text or upload a file for each side, then press Review.
-  Accepts .txt, .pdf, and .docx. Files are read in your browser session only.
-</p>
-
-<form action="{{ url_for('load_sample') }}" method="post" class="sample-picker">
-  <label for="resume_sample">Load from library</label>
-  <select id="resume_sample" name="resume_sample">
-    <option value="">Choose a resume</option>
-    {% for filename, label in resumes %}<option value="{{ filename }}">{{ label }}</option>{% endfor %}
-  </select>
-  <select name="job_sample" aria-label="Choose a job description">
-    <option value="">Choose a job</option>
-    {% for filename, label in jobs %}<option value="{{ filename }}">{{ label }}</option>{% endfor %}
-  </select>
-  <button type="submit">Load selected samples</button>
-</form>
+<div class="intro">
+  <h1>Review a resume against a job</h1>
+  <p class="hint">
+    Paste the text or upload a .txt, .pdf or .docx file for each side. Everything stays on
+    this computer: files go to the local Flask server, and the review comes from a model
+    running in Ollama.
+  </p>
+</div>
 
 {% if error %}
 <p class="notice error" role="alert">{{ error }}</p>
 {% endif %}
 
-<form action="{{ url_for('index') }}" method="post" enctype="multipart/form-data">
+<form id="review-form" class="panel" action="{{ url_for('index') }}#results" method="post" enctype="multipart/form-data">
   <div class="two-col">
     <div>
       <label for="resume_text">Resume</label>
-      <textarea id="resume_text" name="resume_text" rows="12"
-        placeholder="Paste resume text here, or upload a file below.">{{ resume_text }}</textarea>
-      <label for="resume_file">Resume file (.txt, .pdf, .docx)</label>
+      <textarea id="resume_text" name="resume_text" rows="14"
+        placeholder="Paste the resume text here, or choose a file below.">{{ resume_text }}</textarea>
+      <label class="file-label" for="resume_file">Or upload the resume</label>
       <input id="resume_file" type="file" name="resume_file" accept=".txt,.pdf,.docx">
     </div>
     <div>
       <label for="job_text">Job description</label>
-      <textarea id="job_text" name="job_text" rows="12"
-        placeholder="Paste the job description here, or upload a file below.">{{ job_text }}</textarea>
-      <label for="job_file">Job file (.txt, .pdf, .docx)</label>
+      <textarea id="job_text" name="job_text" rows="14"
+        placeholder="Paste the job description here, or choose a file below.">{{ job_text }}</textarea>
+      <label class="file-label" for="job_file">Or upload the job description</label>
       <input id="job_file" type="file" name="job_file" accept=".txt,.pdf,.docx">
     </div>
   </div>
 
-  <label for="model">Ollama model (must be pulled locally, e.g. qwen3:4b)</label>
-  <input id="model" type="text" name="model" value="{{ model }}">
-
-  <button type="submit">Review resume</button>
+  <div class="form-footer">
+    <div class="model-field">
+      <label for="model">Ollama model</label>
+      <input id="model" type="text" name="model" value="{{ model }}" aria-describedby="model-hint">
+      <p class="hint" id="model-hint">Any model you have pulled, e.g. qwen3:4b</p>
+    </div>
+    <div class="submit-row">
+      <p class="hint">A small local model can take a few minutes. Leave the page open.</p>
+      <button type="submit">Review resume</button>
+    </div>
+  </div>
 </form>
 
 {% if result %}
-<section class="panel" aria-label="Review results">
-  <div class="title-row">
-    <h2>Results</h2>
-    <span class="status {{ 'passed' if result.llm_used else 'not-submitted' }}">
+<section id="results" class="results" aria-labelledby="results-title">
+  <div class="results-head">
+    <h2 id="results-title">Review</h2>
+    <span class="badge {{ 'llm' if result.llm_used else 'fallback' }}">
       {{ 'LLM review' if result.llm_used else 'Keyword draft (no LLM)' }}
     </span>
   </div>
-
-  <h3>Match score: {{ result.match_score }} / 100</h3>
-  <p class="hint">{{ result.score_note }}</p>
-
-  <h3>Overall assessment</h3>
-  <p>{{ result.overall }}</p>
-
-  <h3>Matching skills</h3>
-  {% if result.matching_skills %}
-  <ul>{% for skill in result.matching_skills %}<li>{{ skill }}</li>{% endfor %}</ul>
-  {% else %}
-  <p class="hint">None of the listed job skills were found on the resume.</p>
+  {% if result.llm_error %}
+  <p class="notice warning">{{ result.llm_error }}</p>
   {% endif %}
 
-  <h3>Missing or unclear qualifications</h3>
-  {% if result.missing_skills %}
-  <ul>{% for skill in result.missing_skills %}<li>{{ skill }}</li>{% endfor %}</ul>
-  {% else %}
-  <p class="hint">Nothing missing from the skill list.</p>
-  {% endif %}
+  <div class="panel">
+    <section class="summary">
+      <div>
+        <h3>Match score</h3>
+        <p class="score-value">{{ result.match_score }}<span> / 100</span></p>
+        <meter min="0" max="100" value="{{ result.match_score }}" aria-label="Match score"></meter>
+        <p class="hint">{{ result.score_note }}</p>
+      </div>
+      <div>
+        <h3>Overall assessment</h3>
+        <p class="measure">{{ result.overall }}</p>
+      </div>
+    </section>
 
-  <h3>Relevant experience and projects</h3>
-  <p>{{ result.experience }}</p>
+    <section class="two-col">
+      <div>
+        <h3>Skills that match the job</h3>
+        {% if result.matching_skills %}
+        <ul class="evidence">
+          {% for match in result.matching_skills %}
+          <li>
+            <span class="chip match">{{ match.skill }}</span>
+            {% if match.evidence | lower != match.skill | lower %}
+            <q>{{ match.evidence | truncate(110) }}</q>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% if result.llm_used %}
+        <p class="hint">Each quote was checked against the resume. Claimed matches that failed the check are listed as missing.</p>
+        {% endif %}
+        {% else %}
+        <p class="hint">No matching skills found.</p>
+        {% endif %}
+      </div>
+      <div>
+        <h3>Missing or unclear qualifications</h3>
+        {% if result.missing_skills %}
+        <ul class="chips">{% for skill in result.missing_skills %}<li class="chip missing">{{ skill }}</li>{% endfor %}</ul>
+        {% else %}
+        <p class="hint">Nothing missing was found.</p>
+        {% endif %}
+      </div>
+    </section>
 
-  <h3>Recommendations</h3>
-  <ul>{% for item in result.recommendations %}<li>{{ item }}</li>{% endfor %}</ul>
+    <section>
+      <h3>Relevant experience and projects</h3>
+      <p class="measure">{{ result.experience }}</p>
+    </section>
 
-  <h3>Suggested keywords</h3>
-  {% if result.keywords %}
-  <p>{{ result.keywords | join(', ') }}</p>
-  {% else %}
-  <p class="hint">No extra keywords suggested.</p>
-  {% endif %}
-</section>
+    <section>
+      <h3>Recommendations</h3>
+      <ol class="measure recommendations">{% for item in result.recommendations %}<li>{{ item }}</li>{% endfor %}</ol>
+    </section>
 
-<section class="panel" aria-label="Improve a section">
-  <h2>Improve a section (Option B)</h2>
-  <p class="hint">Pick a section and get a rewrite that uses only facts already on your resume.</p>
-  <form action="{{ url_for('improve') }}" method="post">
-    <input type="hidden" name="resume_text" value="{{ resume_text }}">
-    <input type="hidden" name="job_text" value="{{ job_text }}">
-    <input type="hidden" name="model" value="{{ model }}">
-    <label for="section">Section to improve</label>
-    <select id="section" name="section">
-      {% for name in sections %}
-      <option value="{{ name }}">{{ name }}</option>
-      {% endfor %}
-    </select>
-    <button type="submit">Rewrite section</button>
-  </form>
-
-  {% if improvement %}
-  <h3>Rewritten {{ improvement.section }}
-    <span class="status {{ 'passed' if improvement.llm_used else 'not-submitted' }}">
-      {{ 'LLM rewrite' if improvement.llm_used else 'No LLM' }}
-    </span>
-  </h3>
-  {% if improvement.improved %}
-  <pre class="prose">{{ improvement.improved }}</pre>
-  {% endif %}
-  <h3>What changed and why</h3>
-  <p>{{ improvement.why }}</p>
-  {% if improvement.keywords %}
-  <h3>Job keywords worked in</h3>
-  <p>{{ improvement.keywords | join(', ') }}</p>
-  {% endif %}
-  {% endif %}
-</section>
-
-<section class="panel" aria-label="Inputs used">
-  <h2>What was reviewed</h2>
-  <div class="two-col">
-    <div>
-      <h3>Resume text</h3>
-      <pre class="prose">{{ resume_text }}</pre>
-    </div>
-    <div>
-      <h3>Job description text</h3>
-      <pre class="prose">{{ job_text }}</pre>
-    </div>
+    <section>
+      <h3>Keywords to add</h3>
+      {% if result.keywords %}
+      <ul class="chips">{% for word in result.keywords %}<li class="chip">{{ word }}</li>{% endfor %}</ul>
+      {% else %}
+      <p class="hint">No extra keywords suggested.</p>
+      {% endif %}
+    </section>
   </div>
 </section>
 {% endif %}
+
+<script>
+  // A review can take minutes, so show that the click registered.
+  const form = document.getElementById("review-form");
+  const button = form.querySelector("button[type=submit]");
+  form.addEventListener("submit", () => {
+    button.disabled = true;
+    button.textContent = "Reviewing...";
+  });
+  // Coming back with the Back button restores the page as it was left, so undo that.
+  window.addEventListener("pageshow", () => {
+    button.disabled = false;
+    button.textContent = "Review resume";
+  });
+</script>
 {% endblock %}

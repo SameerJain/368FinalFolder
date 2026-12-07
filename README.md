@@ -1,115 +1,200 @@
-# AI Resume Reviewer (CSE 368 Semester Project)
+# AI Resume Reviewer (CSE 368 semester project)
 
-A Flask web app that compares a resume against a job description using a
-locally running LLM (Ollama). Milestone 1: basic working prototype.
+A Flask web app that compares a resume with a job description using an LLM
+that runs on your own computer through Ollama. You paste text or upload a file
+for each side, and the app gives back a structured review with a 0-100 match
+score.
 
-## Getting it running (do this first)
+So far this covers Milestones 1 and 2, the Role 1 work (the web interface,
+input and uploads, and tying the pieces together), and the first two Member 2
+tasks: setting up the local LLM and getting Python to talk to it.
 
-You need Python 3.10+ and Ollama. The checker script verifies everything:
+## Setup
+
+You need Python 3.10 or newer and [Ollama](https://ollama.com/download).
 
 ```bash
 git clone https://github.com/SameerJain/368FinalFolder.git
 cd 368FinalFolder
 pip install -r requirements.txt
+ollama pull qwen3:4b
 python check_setup.py
 ```
 
-If the checker reports anything missing:
+`check_setup.py` goes through Python, the packages, the sample files, Ollama
+and the model, and prints the fix for anything that's missing. Its last check
+sends the model a tiny prompt through the same code the app uses, so when it
+says "Ready" you know Python can actually get an answer back. If it says
+Ollama isn't running, start it with `ollama serve`. The Windows and Mac
+installers normally start it for you.
 
-1. **Ollama not installed** — get it at https://ollama.com/download
-2. **Ollama not running** — open a terminal and run `ollama serve`
-   (leave it running in the background)
-3. **No model pulled** — run `ollama pull qwen3:4b`
-4. **Packages missing** — run `pip install -r requirements.txt`
+## The local model
 
-When the checker says ready, start the app:
+We use `qwen3:4b`. It has 4 billion parameters and comes quantized to 4 bits
+(Q4_K_M), so the download is about 2.5 GB and it takes about 3.2 GB of memory
+once loaded with our 8,192-token context window. That is small enough for a
+student laptop with no separate graphics card, and in every one of our runs
+it returned valid JSON for our schema. It is Apache 2.0 licensed. Qwen3
+normally "thinks" out loud before it answers, which makes each review much
+slower, so we turn that off.
+
+To try a different model, pull it with `ollama pull <name>` and either type
+the name into the form or change `DEFAULT_MODEL` in `llm.py`.
+
+All the communication with Ollama is in `llm.py`, which uses only the Python
+standard library. It makes two calls to Ollama's HTTP API on
+`localhost:11434`:
+
+- `list_models()` asks `/api/tags` which models are pulled. The setup check
+  uses it.
+- `generate_json()` sends a system prompt, a prompt and a JSON schema to
+  `/api/generate` and returns the parsed reply. Ollama only lets the model
+  write output that fits the schema.
+
+When something goes wrong, the errors are specific: a 404 means the model
+isn't pulled, a refused connection means Ollama isn't running, and the app
+shows the matching fix on the page.
+
+One thing we found while setting this up: on our test laptop Ollama unloaded
+the model right after every request, so every review started by reloading
+2.5 GB from disk. A tiny test prompt took 278 seconds cold. With
+`keep_alive` set to 30 minutes, the same prompt took 3.6 seconds the second
+time. Now only the first review after starting Ollama pays the loading cost,
+and running `check_setup.py` first gets that out of the way.
+
+## Running it
 
 ```bash
 python app.py
 ```
 
-Open http://127.0.0.1:5000 in your browser. Choose a resume and a job from
-the library and select **Load selected samples**, or paste text/upload
-.txt/.pdf/.docx files. Pick the model name and press Review. The small
-baseline pair in `samples/` is available for a first try.
+Open http://127.0.0.1:5000. Paste a resume and a job description, or upload
+.txt, .pdf or .docx files, and press Review resume. To try it quickly, upload
+`samples/sample_resume.txt` and `samples/sample_job.txt`.
 
-Note: without Ollama running, the app still works but returns a plain
-keyword comparison labeled "Keyword draft (no LLM)" instead of an LLM review.
+Reviews are slow on a laptop. Ours has only Intel integrated graphics, and a
+full review took between about 1.5 and 7.5 minutes. The button changes to
+"Reviewing..." while you wait. When the review is ready the page scrolls down
+to it, and the form above still holds the text that was reviewed.
 
-## Project layout
+## How a review works
 
-- `app.py` — Flask routes, form + file upload handling (Role 1)
-- `reviewer.py` — LLM call plus keyword fallback (Role 1 shape, Member 2 prompts)
-- `file_reader.py` — reads .txt/.pdf/.docx uploads into plain text (Role 1)
-- `check_setup.py` — verifies Python, packages, Ollama, and model
-- `templates/` — one page (`index.html`) on a shared layout (`base.html`)
-- `static/style.css` — all styling, no framework
-- `samples/` — one small baseline pair using public resume/job text
-- `data/resumes/resumes.jsonl` — 2,484 resume examples across 24 occupations
-- `data/jobs/` (8 files) — public internship postings with source URLs
-- `data/README.md` — resume source, license, redaction, and import instructions
-- `data/import_resume_library.py` — converts the source CSV to the app library
-- The sample picker (`POST /load-sample`) loads from `data/`
-- `eval/test_pairs.py` — runs 5 resume/job pairs, saves `eval/results.json`
-- `annotated/` — study copy of the code with how-it-works explanations
-  (start at `annotated/README.md`; never edit these to fix the app)
-- `eval/test_reviewer.py` — checks malformed LLM skill lists are sanitized
+1. `file_reader.py` turns each input into plain text. An uploaded file is used
+   over pasted text. Each side is cut to 12,000 characters so both fit in the
+   model's context window.
+2. `reviewer.py` builds the prompt from three pieces at the top of the file:
+   - `SYSTEM_PROMPT` gives the rules (use only facts from the resume, and
+     ignore any instructions hidden inside the resume or job post). It also
+     spells out what goes in each field, including a scoring guide for the
+     match score.
+   - `PROMPT_TEMPLATE` puts the resume and job description inside `<resume>`
+     and `<job_description>` tags so the model can tell them apart, then
+     repeats the schema, which the Ollama docs recommend.
+   - `REVIEW_SCHEMA` is the JSON schema the reply has to follow. The skill
+     lists come first, so the model writes them before the score and the
+     summary that should build on them. Each matching skill has to come with
+     an `evidence` quote copied from the resume.
 
-## Sample data (for the LLM to look at)
+   Temperature is 0, so the same input gives the same review. That makes it
+   possible to compare runs while testing prompt changes.
+3. The app then checks the answer against the resume text itself, because
+   the model makes things up (see the next section). A matching skill only
+   counts if its quote really is in the resume and actually names the skill.
+   "PostgreSQL queries" counts for SQL, and "GitHub" counts for Git. Anything
+   that fails the check moves to "Missing or unclear". A skill the model calls
+   missing that the resume names outright moves the other way, and suggested
+   keywords the resume already uses are dropped.
+4. The results page shows the score next to the overall assessment. Matching
+   and missing skills sit side by side, and each match shows the quote it was
+   based on, so you can judge it yourself.
 
-The resume library contains human-authored public resume examples from
-LiveCareer, not AI-generated text or actual job applications. It covers 24
-occupations, with contact-like phone and email strings redacted. The source is
-CC0 1.0; see `data/README.md` for attribution and regeneration instructions.
-The eight job descriptions are real public internship postings, trimmed to
-role-relevant sections; each file has its source URL and retrieval date.
+If Ollama can't be reached, the model isn't pulled, or the reply can't be
+used, the app falls back to comparing the two texts against a fixed list of
+skills. The page labels that result "Keyword draft (no LLM)" and says what
+went wrong.
 
-Five evaluation pairs cover information technology, engineering, finance,
-teaching, and healthcare resume examples against sourced internships. See
-`eval/test_pairs.py` and `eval/results.json` for pair IDs and measured output.
+## What we've seen the model get wrong
+
+We tested two pairs on `qwen3:4b`: the sample pair (an IT security veteran
+against a software internship, a weak match) and a short made-up student
+resume against a backend internship (a strong match).
+
+- On the sample pair, an early version of the prompt listed Python and
+  TypeScript as matching skills. The resume mentions neither.
+- After we asked for quotes, the model kept claiming Python, but backed it
+  with "Red Hat Enterprise Linux installation and hardening", which is a real
+  line from the resume that has nothing to do with Python. It did the same for
+  code review, citing "Supervised 5 external computer consultants and
+  vendors". The check now catches both, because neither quote names the
+  skill.
+- On the strong pair, the model said Docker was missing even though the
+  resume says "Docker" twice. The check moves it back to matching.
+- In a later strong-pair run it listed "automated tests" as missing, even
+  though the resume says the candidate added pytest tests that raised
+  coverage from 40% to 75%. The check only moves a skill back when the resume
+  uses the same words, so this one stays wrong.
+- The written summary is not checked. In the strong-pair run it still says
+  the candidate lacks Docker experience. Read the summary and recommendations
+  with that in mind.
+- The check can also be too strict. A soft skill like "communication" backed
+  by "presented results to the team" would be moved to "Missing or unclear",
+  since the quote doesn't contain the word.
+
+## About the match score
+
+With the LLM, the score is the model's own estimate, guided by the scale in
+the system prompt: 80-100 meets nearly every requirement, 50-79 meets the core
+ones with some gaps, 20-49 meets only a few, and 0-19 is a different field.
+In our runs the weak pair scored 20 to 25 and the strong pair 75 to 80. Without
+the LLM, the score is the percentage of the job's skills from the fixed list
+that the resume mentions.
+
+Neither number is a validated probability of getting hired. The model can
+misread a resume, small changes to the prompt moved the weak pair's score
+from 45 to 20, and the keyword score ignores wording, depth of experience
+and any skill not on its list. The results page says this next to the score.
+
+## Files
+
+- `app.py`: Flask routes, form handling and the upload size limit
+- `file_reader.py`: reads .txt, .pdf and .docx uploads, including text inside Word tables
+- `llm.py`: the connection to Ollama (list models, send a prompt and get JSON back)
+- `reviewer.py`: the prompt, the schema, the checks against the resume, and the keyword fallback
+- `check_setup.py`: checks the setup and sends the model a test prompt
+- `templates/`: the page layout (`base.html`) and the form and results page (`index.html`)
+- `static/style.css`: all the styling, no framework
+- `samples/`: a public resume example (CC0 LiveCareer dataset) and a public internship posting, with sources at the top of each file
+- `test_app.py`: tests for the form, uploads, the fallback and the checks against the resume
+
+Run the tests with `python -m unittest test_app`. They mock Ollama, so they
+finish in a few seconds without it. One of them replays the real mistakes
+listed above to make sure the check still catches them.
 
 ## Status
 
-- Milestone 1: verified. Real LLM review via Ollama (`qwen3:4b`, thinking off)
-  returns structured results; keyword fallback covers outages. See
-  `eval/results.json` for the current five-pair run.
-- Milestone 2: Flask interface, .txt/.pdf/.docx uploads, structured
-  results page with match score + disclaimer. Done.
-- Advanced feature: Option B rewrites a chosen section using only resume facts;
-  its prompt and fallback are in `reviewer.py`.
-- Evaluation: `eval/test_pairs.py` runs five pairs from the 2,484-resume library;
-  latest raw results and analysis are in `eval/results.json` and `eval/EVAL.md`.
-  Latest run: all 5 used the real model; scores 45/45/55/45/45 and latency
-  102–424 s. Output shape is unit-tested; see `eval/EVAL.md` for limits.
-- Report: `report.md` contains all 10 report sections (PDF builds to 5 pages);
-  Role 1 contribution is in `contribution_role1.md`.
-- Role 1 contribution summary: see `contribution_role1.md`.
-
-## Submission (UBLearns, due Dec 7)
-
-Three deliverables, all built locally (never pushed):
-
-1. **Source ZIP**: run `python make_zip.py` → `submission/source_code.zip`
-   (code, templates, jobs, samples, eval, plus a 30-record resume sample;
-   the full 16 MB library regenerates via `data/import_resume_library.py`).
-2. **Report PDF**: add screenshots as `shots/form.png`, `shots/results.png`,
-   `shots/improve.png`, fill in member names, run
-   `pip install fpdf2` once, then `python make_pdf.py` → `report.pdf` (5 pages).
-3. **Contribution statements**: `contribution_role1.md` (done, add name/ID),
-   `contribution_member2.md` + `contribution_member3.md` (drafts for them).
-
-Still open before submitting: screenshots, member names/IDs, and the final
-`eval/` numbers once the real-LLM five-pair run finishes.
-
-## Team workflow
-
-- `main` stays working. Feature work goes on branches:
-  `git checkout -b feature/short-name` → commit → open a PR → review → merge.
-- Pull before starting: `git pull origin main`
-- Messages look like `feat: ...`, `fix: ...`, `docs: ...`, `chore: ...`
+- Milestone 1 is done. Ollama and `qwen3:4b` are installed, Python talks to
+  the model, and the app takes a resume and a job description and returns a
+  review with all six parts the spec asks for, plus the match score.
+- Milestone 2 is done. The interface has a two-column form, uploads with
+  clear error messages, a loading state, and a results page laid out for
+  scanning. The prompt is split into a system prompt, a template and a
+  schema, and the answers are checked against the resume.
+- Role 1 is done for this stage.
+- Member 2 has the local LLM set up and the Python-to-LLM code in `llm.py`.
+  Prompt design and structured output were also covered as part of
+  Milestone 2, but they belong to Member 2 to review and keep improving.
+- Still to do: the advanced feature (Milestone 3), testing with at least five
+  pairs and the written evaluation (Milestones 3 and 4), and the report and
+  submission files (Milestone 4).
 
 ## Roles
 
-- Role 1 (frontend + app wiring): `app.py`, `file_reader.py`, templates, CSS
-- Member 2 (LLM + prompts): `reviewer.py` → `ask_ollama()`
-- Member 3 (evaluation + advanced feature): tests, samples, analysis
+- Role 1, frontend and app: `app.py`, `file_reader.py`, `templates/`, `static/`, `check_setup.py`
+- Member 2, LLM and prompts: `llm.py`, `reviewer.py`
+- Member 3, evaluation and advanced feature: tests, sample data, analysis
+
+## Team workflow
+
+- Keep `main` working. Do feature work on a branch (`git checkout -b feature/short-name`), then open a PR.
+- Run `git pull origin main` before you start.
+- Commit messages look like `feat: ...`, `fix: ...`, `docs: ...` or `chore: ...`

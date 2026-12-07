@@ -1,0 +1,116 @@
+"""Quick checks for the form, uploads, the no-LLM fallback and reply cleanup.
+
+    python -m unittest test_app
+
+Ollama is mocked out, so these run in a second without it.
+"""
+
+import io
+import unittest
+import urllib.error
+from pathlib import Path
+from unittest.mock import patch
+
+import docx
+
+import reviewer
+from app import app
+
+HERE = Path(__file__).resolve().parent
+OLLAMA_DOWN = patch("reviewer.generate_json", side_effect=urllib.error.URLError("down"))
+
+
+class AppTest(unittest.TestCase):
+    def setUp(self):
+        self.client = app.test_client()
+
+    def post(self, **fields):
+        return self.client.post("/", data=fields, content_type="multipart/form-data").get_data(as_text=True)
+
+    def test_form_loads(self):
+        page = self.client.get("/").get_data(as_text=True)
+        self.assertIn("Review resume", page)
+
+    def test_both_inputs_required(self):
+        page = self.post(resume_text="Python developer", job_text="")
+        self.assertIn("Please provide both", page)
+
+    def test_bad_upload_shows_error_and_keeps_pasted_text(self):
+        page = self.post(
+            resume_text="",
+            job_text="Need Python and SQL",
+            resume_file=(io.BytesIO(b"x"), "resume.png"),
+        )
+        self.assertIn("resume.png is not a .txt, .pdf or .docx file.", page)
+        self.assertIn("Need Python and SQL", page)
+
+    @OLLAMA_DOWN
+    def test_txt_upload_falls_back_to_keywords(self, _mock):
+        page = self.post(
+            resume_text="",
+            job_text="We want Python, SQL and Docker.",
+            resume_file=(io.BytesIO("I know Python and SQL.".encode()), "resume.txt"),
+        )
+        self.assertIn("Keyword draft (no LLM)", page)
+        self.assertIn("Could not reach Ollama", page)
+        self.assertIn('<meter min="0" max="100" value="67"', page)
+
+    @OLLAMA_DOWN
+    def test_docx_table_text_is_read(self, _mock):
+        document = docx.Document()
+        document.add_paragraph("Jane Doe")
+        document.add_table(rows=1, cols=1).cell(0, 0).text = "Skills: Flask"
+        buffer = io.BytesIO()
+        document.save(buffer)
+        buffer.seek(0)
+        page = self.post(job_text="Flask developer", resume_text="", resume_file=(buffer, "resume.docx"))
+        self.assertIn("Skills: Flask", page)
+
+
+class ReviewerTest(unittest.TestCase):
+    def test_skills_are_checked_against_the_resume(self):
+        reply = {
+            "matching_skills": [
+                {"skill": "Python", "evidence": "python, and SQL"},    # really on the resume
+                {"skill": "TypeScript", "evidence": "TypeScript apps"},  # made up
+                {"skill": "Code review", "evidence": "Shipped them"},     # real quote, unrelated
+                {"skill": "SQL", "evidence": "SQL tools"},                # "sql" is part of the quote
+                "not an object",
+            ],
+            "missing_skills": ["Docker", "AWS", "python", "TypeScript"],  # Docker is on the resume
+            "keywords": ["Docker", "Kubernetes"],
+            "match_score": "250",
+        }
+        resume = "I build Python and SQL tools.\nShipped them with Docker."
+        with patch("reviewer.generate_json", return_value=reply):
+            result = reviewer.analyze_resume(resume, "job")
+        self.assertTrue(result["llm_used"])
+        self.assertEqual(result["matching_skills"], [
+            {"skill": "Python", "evidence": "python, and SQL"},
+            {"skill": "SQL", "evidence": "SQL tools"},
+            {"skill": "Docker", "evidence": "Docker"},
+        ])
+        self.assertEqual(result["missing_skills"], ["AWS", "TypeScript", "Code review"])
+        self.assertEqual(result["keywords"], ["Kubernetes"])
+        self.assertEqual(result["match_score"], 100)
+        self.assertEqual(result["overall"], "")
+
+    def test_short_skill_names_match_whole_words(self):
+        self.assertFalse(reviewer._mentions("Google Docs", "Go"))
+        self.assertTrue(reviewer._mentions("wrote Go services", "Go"))
+
+    def test_real_model_mistakes_are_caught(self):
+        # What qwen3:4b actually returned for the sample pair: real quotes, wrong skills.
+        resume = (HERE / "samples" / "sample_resume.txt").read_text(encoding="utf-8")
+        reply = {"matching_skills": [
+            {"skill": "Python", "evidence": "Red Hat Enterprise Linux installation and hardening"},
+            {"skill": "Code review", "evidence": "Supervised 5 external computer consultants and vendors"},
+        ], "missing_skills": ["AWS"]}
+        with patch("reviewer.generate_json", return_value=reply):
+            result = reviewer.analyze_resume(resume, "job")
+        self.assertEqual(result["matching_skills"], [])
+        self.assertEqual(result["missing_skills"], ["AWS", "Python", "Code review"])
+
+
+if __name__ == "__main__":
+    unittest.main()

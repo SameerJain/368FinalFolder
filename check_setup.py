@@ -1,68 +1,50 @@
-"""Setup checker for the Resume Reviewer app.
-
-Run this before starting the app:
+"""Check that the app and the local LLM are set up.
 
     python check_setup.py
 
-It checks everything Milestone 1 needs and tells you exactly
-what to fix if something is missing:
-
-  1. Python version
-  2. Required packages (flask, pypdf, python-docx)
-  3. Ollama running locally
-  4. A pulled model (default: qwen3:4b)
-  5. Sample files present
-
-Exit code 0 means ready to run `python app.py`.
-Exit code 1 means something needs fixing (read the messages).
+Checks Python, the pip packages, the sample files, that Ollama is running
+with the model pulled, and finally sends the model one short prompt to
+prove Python gets an answer back. Says how to fix anything missing.
+Exits 0 when ready.
 """
 
-import json
 import sys
-import urllib.request
+import time
 from pathlib import Path
 
-# Change this if the team switches models.
-DEFAULT_MODEL = "qwen3:4b"
+from llm import DEFAULT_MODEL, generate_json, list_models
 
-# (import name, pip name) for each dependency.
-DEPENDENCIES = [
-    ("flask", "flask"),
-    ("pypdf", "pypdf"),
-    ("docx", "python-docx"),
-]
+HERE = Path(__file__).resolve().parent
+
+# (import name, pip name)
+DEPENDENCIES = [("flask", "flask"), ("pypdf", "pypdf"), ("docx", "python-docx")]
 
 
 def check_python():
-    """Need Python 3.10 or newer."""
     ok = sys.version_info >= (3, 10)
-    print(f"[{'ok' if ok else 'MISSING'}] Python {sys.version.split()[0]}", end="")
+    print(f"[{'ok' if ok else 'MISSING'}] Python {sys.version.split()[0]}")
     if not ok:
-        print(" — install Python 3.10+ from https://www.python.org/downloads/")
-    else:
-        print()
+        print("  Install Python 3.10 or newer: https://www.python.org/downloads/")
     return ok
 
 
 def check_packages():
-    """Each dependency must import."""
     all_ok = True
     for import_name, pip_name in DEPENDENCIES:
         try:
             __import__(import_name)
             print(f"[ok] package '{pip_name}' installed")
         except ImportError:
-            print(f"[MISSING] package '{pip_name}' — run: pip install -r requirements.txt")
+            print(f"[MISSING] package '{pip_name}'. Run: pip install -r requirements.txt")
             all_ok = False
     return all_ok
 
 
 def check_ollama():
-    """Ollama must answer at localhost:11434. Returns model list or None."""
+    """Return the list of pulled models, or None if Ollama isn't running."""
     try:
-        with urllib.request.urlopen("http://localhost:11434/api/tags", timeout=5) as reply:
-            models = [m["name"] for m in json.loads(reply.read().decode())["models"]]
-        print(f"[ok] Ollama is running ({len(models)} model(s) found)")
+        models = list_models()
+        print(f"[ok] Ollama is running ({len(models)} model(s) pulled)")
         return models
     except Exception:
         print("[MISSING] Ollama is not running.")
@@ -73,48 +55,59 @@ def check_ollama():
 
 
 def check_model(models):
-    """The default model must be pulled."""
     if models is None:
         return False
-    short = [m.split(":")[0] for m in models]
-    if DEFAULT_MODEL in models or DEFAULT_MODEL.split(":")[0] in short:
-        print(f"[ok] model '{DEFAULT_MODEL}' available")
+    # Ollama lists untagged models as name:latest.
+    wanted = DEFAULT_MODEL if ":" in DEFAULT_MODEL else DEFAULT_MODEL + ":latest"
+    if wanted in models:
+        print(f"[ok] model '{wanted}' pulled")
         return True
-    print(f"[MISSING] model '{DEFAULT_MODEL}' not pulled — run: ollama pull {DEFAULT_MODEL}")
+    print(f"[MISSING] model '{wanted}'. Run: ollama pull {DEFAULT_MODEL}")
     if models:
         print(f"  (you have: {', '.join(models)})")
     return False
 
 
+def check_answer():
+    """Send one tiny prompt through llm.py, the same path the app uses."""
+    schema = {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]}
+    start = time.time()
+    try:
+        reply = generate_json(DEFAULT_MODEL, "Reply with JSON only.", 'Reply with {"ok": true}.', schema, timeout=180)
+    except Exception as exc:
+        print(f"[MISSING] '{DEFAULT_MODEL}' didn't answer: {exc}")
+        return False
+    if reply.get("ok") is not True:
+        print(f"[MISSING] '{DEFAULT_MODEL}' answered, but not with the expected JSON: {reply}")
+        return False
+    print(f"[ok] '{DEFAULT_MODEL}' answered a test prompt in {time.time() - start:.0f} s")
+    return True
+
+
 def check_samples():
-    """Sample resume + job should exist for quick testing."""
     ok = True
     for name in ("samples/sample_resume.txt", "samples/sample_job.txt"):
-        if Path(name).exists():
+        if (HERE / name).exists():
             print(f"[ok] {name} found")
         else:
-            print(f"[MISSING] {name} not found")
+            print(f"[MISSING] {name}")
             ok = False
     return ok
 
 
 def main():
     print("Resume Reviewer setup check\n")
-    results = [
-        check_python(),
-        check_packages(),
-        check_samples(),
-    ]
+    results = [check_python(), check_packages(), check_samples()]
     models = check_ollama()
-    results.append(models is not None)
-    results.append(check_model(models))
+    model_ready = check_model(models)
+    results += [models is not None, model_ready, model_ready and check_answer()]
 
     print()
     if all(results):
-        print(f"Ready. Run: python app.py, then open http://127.0.0.1:5000")
+        print("Ready. Run: python app.py, then open http://127.0.0.1:5000")
         return 0
-    print("Not ready yet — fix the MISSING items above, then re-run this script.")
-    print("(The app still opens without Ollama, but reviews will be keyword drafts only.)")
+    print("Not ready yet. Fix the MISSING items above and run this again.")
+    print("(The app still opens without Ollama, but reviews fall back to a keyword draft.)")
     return 1
 
 

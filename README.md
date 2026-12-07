@@ -65,12 +65,19 @@ and running `check_setup.py` first gets that out of the way.
 ## Running it
 
 ```bash
-python app.py
+py -m pip install -r requirements.txt
+py app.py
 ```
+
+On this Windows machine use `py` instead of `python` if `python` is not on PATH.
 
 Open http://127.0.0.1:5000. Paste a resume and a job description, or upload
 .txt, .pdf or .docx files, and press Review resume. To try it quickly, upload
 `samples/sample_resume.txt` and `samples/sample_job.txt`.
+
+After a resume and job are on the page, an Improve a section box appears.
+Pick Summary, Work Experience, Projects, Skills, or Whole Resume, then press
+Rewrite section. That is Option B. It also uses Ollama and can take a few minutes.
 
 Reviews are slow on a laptop. Ours has only Intel integrated graphics, and a
 full review took between about 1.5 and 7.5 minutes. The button changes to
@@ -183,14 +190,16 @@ listed above to make sure the check still catches them.
 - Member 2 has the local LLM set up and the Python-to-LLM code in `llm.py`.
   Prompt design and structured output were also covered as part of
   Milestone 2, but they belong to Member 2 to review and keep improving.
-- Still to do: the advanced feature (Milestone 3), testing with at least five
-  pairs and the written evaluation (Milestones 3 and 4), and the report and
-  submission files (Milestone 4).
+- Option B (resume section rewrite) is in the app: after you give a resume and
+  job, pick Summary / Work Experience / Projects / Skills / Whole Resume and
+  get a rewrite that is only allowed to use facts already on the resume.
+- Still to do: testing with at least five pairs and the written evaluation
+  (Milestones 3 and 4), and the report and submission files (Milestone 4).
 
 ## Roles
 
 - Role 1, frontend and app: `app.py`, `file_reader.py`, `templates/`, `static/`, `check_setup.py`
-- Member 2, LLM and prompts: `llm.py`, `reviewer.py`
+- Member 2, LLM and prompts: `llm.py`, `reviewer.py` (including Option B prompts)
 - Member 3, evaluation and advanced feature: tests, sample data, analysis
 
 ## Team workflow

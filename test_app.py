@@ -30,6 +30,29 @@ class AppTest(unittest.TestCase):
     def test_form_loads(self):
         page = self.client.get("/").get_data(as_text=True)
         self.assertIn("Review resume", page)
+        self.assertNotIn("Improve a section", page)
+
+    @OLLAMA_DOWN
+    def test_improve_form_shows_after_review(self, _mock):
+        page = self.post(resume_text="Python and Flask on Linux.", job_text="Need Python and Docker.")
+        self.assertIn("Improve a section", page)
+        self.assertIn("Rewrite section", page)
+
+    @OLLAMA_DOWN
+    def test_improve_fallback_without_ollama(self, _mock):
+        page = self.client.post(
+            "/improve",
+            data={
+                "resume_text": "Python and Flask on Linux.",
+                "job_text": "Need Python and Docker.",
+                "model": "qwen3:4b",
+                "section": "Skills",
+            },
+        ).get_data(as_text=True)
+        self.assertIn("Rewritten Skills", page)
+        self.assertIn("No LLM", page)
+        self.assertIn("Could not reach Ollama", page)
+        self.assertIn("docker", page.lower())
 
     def test_both_inputs_required(self):
         page = self.post(resume_text="Python developer", job_text="")

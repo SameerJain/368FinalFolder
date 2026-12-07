@@ -3,16 +3,30 @@
 GET  /  shows the form.
 POST /  reads the pasted text or uploaded files, runs the review,
         and shows the results under the form.
+POST /improve rewrites one resume section for the job.
 """
 
 from flask import Flask, render_template, request
 
 from file_reader import pick_text
 from llm import DEFAULT_MODEL
-from reviewer import analyze_resume
+from reviewer import SECTIONS, analyze_resume, improve_section
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # both uploads together
+
+
+def _page(resume_text="", job_text="", model=DEFAULT_MODEL, result=None, error=None, improvement=None):
+    return render_template(
+        "index.html",
+        resume_text=resume_text,
+        job_text=job_text,
+        model=model,
+        result=result,
+        error=error,
+        sections=SECTIONS,
+        improvement=improvement,
+    )
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -37,20 +51,32 @@ def index():
             else:
                 result = analyze_resume(resume_text, job_text, model)
 
-    return render_template(
-        "index.html",
-        resume_text=resume_text,
-        job_text=job_text,
-        model=model,
-        result=result,
-        error=error,
-    )
+    return _page(resume_text, job_text, model, result, error)
+
+
+@app.route("/improve", methods=["POST"])
+def improve():
+    resume_text = request.form.get("resume_text", "").strip()
+    job_text = request.form.get("job_text", "").strip()
+    model = request.form.get("model", "").strip() or DEFAULT_MODEL
+    section = request.form.get("section", "Whole Resume")
+
+    if not resume_text or not job_text:
+        return _page(
+            resume_text,
+            job_text,
+            model,
+            error="Please provide both a resume and a job description before rewriting a section.",
+        )
+
+    improvement = improve_section(section, resume_text, job_text, model)
+    return _page(resume_text, job_text, model, improvement=improvement)
 
 
 @app.errorhandler(413)
 def upload_too_large(_error):
     message = "The upload is over 5 MB. Try a smaller file or paste the text instead."
-    return render_template("index.html", model=DEFAULT_MODEL, error=message), 413
+    return _page(error=message), 413
 
 
 if __name__ == "__main__":

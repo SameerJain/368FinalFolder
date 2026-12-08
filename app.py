@@ -8,7 +8,7 @@ POST /improve rewrites one resume section for the job.
 
 from flask import Flask, render_template, request
 
-from file_reader import MAX_CHARS, pick_text
+from file_reader import MAX_CHARS, clip_text, pick_text
 from llm import DEFAULT_MODEL
 from reviewer import SECTIONS, analyze_resume, improve_section
 
@@ -16,7 +16,15 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # both uploads together
 
 
-def _page(resume_text="", job_text="", model=DEFAULT_MODEL, result=None, error=None, improvement=None):
+def _page(
+    resume_text="",
+    job_text="",
+    model=DEFAULT_MODEL,
+    result=None,
+    error=None,
+    improvement=None,
+    warning=None,
+):
     return render_template(
         "index.html",
         resume_text=resume_text,
@@ -24,9 +32,23 @@ def _page(resume_text="", job_text="", model=DEFAULT_MODEL, result=None, error=N
         model=model,
         result=result,
         error=error,
+        warning=warning,
         sections=SECTIONS,
         improvement=improvement,
         max_chars=MAX_CHARS,
+    )
+
+
+def _cut_warning(resume_cut, job_cut):
+    names = [name for name, cut in (("resume", resume_cut), ("job description", job_cut)) if cut]
+    if not names:
+        return None
+    subject = " and ".join(names)
+    plural = len(names) > 1
+    return (
+        f"The {subject} {'were' if plural else 'was'} longer than {MAX_CHARS:,} characters "
+        f"and {'were' if plural else 'was'} cut to the first {MAX_CHARS:,}. "
+        "Only that part was reviewed."
     )
 
 
@@ -34,7 +56,7 @@ def _page(resume_text="", job_text="", model=DEFAULT_MODEL, result=None, error=N
 def index():
     resume_text = job_text = ""
     model = DEFAULT_MODEL
-    result = error = None
+    result = error = warning = None
 
     if request.method == "POST":
         model = request.form.get("model", "").strip() or DEFAULT_MODEL
@@ -50,9 +72,12 @@ def index():
             if not resume_text or not job_text:
                 error = "Please provide both a resume and a job description (paste text or upload a file)."
             else:
+                resume_text, resume_cut = clip_text(resume_text)
+                job_text, job_cut = clip_text(job_text)
+                warning = _cut_warning(resume_cut, job_cut)
                 result = analyze_resume(resume_text, job_text, model)
 
-    return _page(resume_text, job_text, model, result, error)
+    return _page(resume_text, job_text, model, result, error, warning=warning)
 
 
 @app.route("/improve", methods=["POST"])

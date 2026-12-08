@@ -13,23 +13,45 @@
 <p class="notice error" role="alert">{{ error }}</p>
 {% endif %}
 
-<form id="review-form" class="panel" action="{{ url_for('index') }}#results" method="post" enctype="multipart/form-data">
+{% if warning %}
+<p class="notice warning" role="status">{{ warning }}</p>
+{% endif %}
+
+<form id="review-form" class="panel" data-max-upload-mb="{{ max_upload_mb }}" action="{{ url_for('index') }}#results" method="post" enctype="multipart/form-data">
   <div class="two-col">
     <div>
       <label for="resume_text">Resume</label>
-      <textarea id="resume_text" name="resume_text" rows="14"
+      <textarea id="resume_text" name="resume_text" rows="14" data-max="{{ max_chars }}"
+        maxlength="{{ max_chars }}" aria-describedby="resume_text-count"
         placeholder="Paste the resume text here, or choose a file below.">{{ resume_text }}</textarea>
+      <div class="field-meta">
+        <button type="button" class="clear-field" data-clear-for="resume_text"
+          data-clear-file="resume_file" aria-label="Clear resume" hidden>Clear</button>
+        <p class="counter" id="resume_text-count" data-counter-for="resume_text"></p>
+      </div>
       <label class="file-label" for="resume_file">Or upload the resume</label>
-      <input id="resume_file" type="file" name="resume_file" accept=".txt,.pdf,.docx">
+      <input id="resume_file" type="file" name="resume_file" accept=".txt,.pdf,.docx"
+        aria-describedby="resume_file-hint upload-error">
+      <p class="hint file-hint" id="resume_file-hint">.txt, .pdf or .docx · up to {{ max_upload_mb }} MB total</p>
     </div>
     <div>
       <label for="job_text">Job description</label>
-      <textarea id="job_text" name="job_text" rows="14"
+      <textarea id="job_text" name="job_text" rows="14" data-max="{{ max_chars }}"
+        maxlength="{{ max_chars }}" aria-describedby="job_text-count"
         placeholder="Paste the job description here, or choose a file below.">{{ job_text }}</textarea>
+      <div class="field-meta">
+        <button type="button" class="clear-field" data-clear-for="job_text"
+          data-clear-file="job_file" aria-label="Clear job description" hidden>Clear</button>
+        <p class="counter" id="job_text-count" data-counter-for="job_text"></p>
+      </div>
       <label class="file-label" for="job_file">Or upload the job description</label>
-      <input id="job_file" type="file" name="job_file" accept=".txt,.pdf,.docx">
+      <input id="job_file" type="file" name="job_file" accept=".txt,.pdf,.docx"
+        aria-describedby="job_file-hint upload-error">
+      <p class="hint file-hint" id="job_file-hint">.txt, .pdf or .docx · up to {{ max_upload_mb }} MB total</p>
     </div>
   </div>
+
+  <p class="field-error" id="upload-error" role="alert" hidden></p>
 
   <div class="form-footer">
     <div class="model-field">
@@ -38,8 +60,8 @@
       <p class="hint" id="model-hint">Any model you have pulled, e.g. qwen3:4b</p>
     </div>
     <div class="submit-row">
-      <p class="hint">A small local model can take a few minutes. Leave the page open.</p>
-      <button type="submit">Review resume</button>
+      <p class="hint" id="submit-hint" aria-live="polite">A small local model can take a few minutes. Leave the page open.</p>
+      <button type="submit" aria-describedby="submit-hint">Review resume</button>
     </div>
   </div>
 </form>
@@ -48,9 +70,12 @@
 <section id="results" class="results" aria-labelledby="results-title">
   <div class="results-head">
     <h2 id="results-title">Review</h2>
-    <span class="badge {{ 'llm' if result.llm_used else 'fallback' }}">
-      {{ 'LLM review' if result.llm_used else 'Keyword draft (no LLM)' }}
-    </span>
+    <div class="head-actions">
+      <span class="badge {{ 'llm' if result.llm_used else 'fallback' }}">
+        {{ 'LLM review' if result.llm_used else 'Keyword draft (no LLM)' }}
+      </span>
+      <button type="button" class="section-clear" data-clear-section="results">Clear results</button>
+    </div>
   </div>
   {% if result.llm_error %}
   <p class="notice warning">{{ result.llm_error }}</p>
@@ -137,6 +162,9 @@
       <input type="hidden" name="resume_text" value="{{ resume_text }}">
       <input type="hidden" name="job_text" value="{{ job_text }}">
       <input type="hidden" name="model" value="{{ model }}">
+      {% if result %}
+      <input type="hidden" name="review_json" value="{{ result | tojson | forceescape }}">
+      {% endif %}
       <div class="improve-row">
         <div>
           <label for="section">Section</label>
@@ -151,12 +179,15 @@
     </form>
 
     {% if improvement %}
-    <div class="rewrite">
+    <div class="rewrite" id="rewrite">
       <div class="results-head">
         <h3>Rewritten {{ improvement.section }}</h3>
-        <span class="badge {{ 'llm' if improvement.llm_used else 'fallback' }}">
-          {{ 'LLM rewrite' if improvement.llm_used else 'No LLM' }}
-        </span>
+        <div class="head-actions">
+          <span class="badge {{ 'llm' if improvement.llm_used else 'fallback' }}">
+            {{ 'LLM rewrite' if improvement.llm_used else 'No LLM' }}
+          </span>
+          <button type="button" class="section-clear" data-clear-section="rewrite">Clear rewrite</button>
+        </div>
       </div>
       {% if improvement.improved %}
       <pre class="rewrite-text">{{ improvement.improved }}</pre>
@@ -176,9 +207,113 @@
 <script>
   const reviewForm = document.getElementById("review-form");
   const reviewButton = reviewForm.querySelector("button[type=submit]");
-  reviewForm.addEventListener("submit", () => {
+  const resumeText = document.getElementById("resume_text");
+  const jobText = document.getElementById("job_text");
+  const resumeFile = document.getElementById("resume_file");
+  const jobFile = document.getElementById("job_file");
+  const fileInputs = [resumeFile, jobFile];
+  const clearButtons = document.querySelectorAll("[data-clear-for]");
+
+  const uploadLimitMb = Number(reviewForm.dataset.maxUploadMb);
+  const uploadLimitBytes = uploadLimitMb * 1024 * 1024;
+  const uploadError = document.getElementById("upload-error");
+
+  function formatMb(bytes) {
+    return (bytes / (1024 * 1024)).toFixed(1);
+  }
+
+  function uploadsValid() {
+    const files = fileInputs.map((input) => input.files[0]).filter(Boolean);
+    const total = files.reduce((sum, file) => sum + file.size, 0);
+    const over = total > uploadLimitBytes;
+    let message = "";
+    if (over) {
+      message = files.length === 1
+        ? `That file is ${formatMb(total)} MB. The limit is ${uploadLimitMb} MB — choose a smaller file or paste the text instead.`
+        : `The two files total ${formatMb(total)} MB. The limit is ${uploadLimitMb} MB — choose smaller files or paste the text instead.`;
+    }
+    uploadError.textContent = message;
+    uploadError.hidden = !over;
+    fileInputs.forEach((input) => {
+      if (over) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+    });
+    return !over;
+  }
+
+  const submitHint = document.getElementById("submit-hint");
+  const READY_HINT = "A small local model can take a few minutes. Leave the page open.";
+  const NEED_INPUT_HINT = "Add a resume and a job description to start.";
+
+  function hasInput(textarea, fileInput) {
+    return textarea.value.trim().length > 0 || fileInput.files.length > 0;
+  }
+
+  function updateSubmitState() {
+    const ready = hasInput(resumeText, resumeFile) && hasInput(jobText, jobFile);
+    reviewButton.disabled = !ready;
+    submitHint.textContent = ready ? READY_HINT : NEED_INPUT_HINT;
+  }
+
+  function updateClearButtons() {
+    clearButtons.forEach((button) => {
+      const textarea = document.getElementById(button.dataset.clearFor);
+      const fileInput = document.getElementById(button.dataset.clearFile);
+      button.hidden = !(textarea.value.length > 0 || fileInput.files.length > 0);
+    });
+  }
+
+  function refreshForm() {
+    updateSubmitState();
+    updateClearButtons();
+  }
+
+  [resumeText, jobText].forEach((field) => field.addEventListener("input", refreshForm));
+  fileInputs.forEach((input) => input.addEventListener("change", refreshForm));
+  refreshForm();
+
+  fileInputs.forEach((input) => input.addEventListener("change", uploadsValid));
+
+  clearButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const textarea = document.getElementById(button.dataset.clearFor);
+      const fileInput = document.getElementById(button.dataset.clearFile);
+      textarea.value = "";
+      fileInput.value = "";
+      refreshForm();
+      updateAllCounters();
+      uploadsValid();
+      textarea.focus();
+    });
+  });
+
+  const sectionClearButtons = document.querySelectorAll("[data-clear-section]");
+
+  sectionClearButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const section = document.getElementById(button.dataset.clearSection);
+      if (!section) return;
+      section.remove();
+      if (button.dataset.clearSection === "results") {
+        const improve = document.getElementById("improve");
+        if (improve) improve.remove();
+        resumeText.focus();
+      } else {
+        const improveButton = document.querySelector("#improve-form button[type=submit]");
+        if (improveButton) improveButton.focus();
+      }
+    });
+  });
+
+  reviewForm.addEventListener("submit", (event) => {
+    if (!uploadsValid()) {
+      event.preventDefault();
+      fileInputs[0].focus();
+      return;
+    }
     reviewButton.disabled = true;
     reviewButton.textContent = "Reviewing...";
+    reviewButton.classList.add("is-loading");
   });
 
   const improveForm = document.getElementById("improve-form");
@@ -187,17 +322,48 @@
     improveForm.addEventListener("submit", () => {
       improveButton.disabled = true;
       improveButton.textContent = "Rewriting...";
+      improveButton.classList.add("is-loading");
     });
   }
 
+  const counters = document.querySelectorAll("[data-counter-for]");
+  const numberFormat = new Intl.NumberFormat();
+
+  function updateCounter(counter) {
+    const field = document.getElementById(counter.dataset.counterFor);
+    const max = Number(field.dataset.max);
+    const length = field.value.length;
+    const atLimit = length >= max;
+    const warn = length >= max * 0.9 && !atLimit;
+    counter.textContent =
+      `${numberFormat.format(length)} / ${numberFormat.format(max)} characters` +
+      (atLimit ? " — limit reached" : "");
+    counter.classList.toggle("warn", warn);
+    counter.classList.toggle("limit", atLimit);
+  }
+
+  function updateAllCounters() {
+    counters.forEach(updateCounter);
+  }
+
+  counters.forEach((counter) => {
+    const field = document.getElementById(counter.dataset.counterFor);
+    field.addEventListener("input", () => updateCounter(counter));
+  });
+  updateAllCounters();
+
   window.addEventListener("pageshow", () => {
-    reviewButton.disabled = false;
     reviewButton.textContent = "Review resume";
+    reviewButton.classList.remove("is-loading");
     if (improveForm) {
       const improveButton = improveForm.querySelector("button[type=submit]");
       improveButton.disabled = false;
       improveButton.textContent = "Rewrite section";
+      improveButton.classList.remove("is-loading");
     }
+    refreshForm();
+    updateAllCounters();
+    uploadsValid();
   });
 </script>
 {% endblock %}

@@ -61,7 +61,15 @@ def read_uploaded_file(upload):
 
 def pick_text(pasted_text, upload):
     """Use the uploaded file if there is one, otherwise the pasted text."""
-    text = read_uploaded_file(upload) or pasted_text.strip()
+    return read_uploaded_file(upload) or pasted_text.strip()
+
+
+def clip_text(text):
+    """Cut text to MAX_CHARS and say whether anything was removed.
+
+    The text is left clean so it can be shown back to the user unchanged;
+    the caller decides how to warn that the end was dropped.
+    """
     if len(text) > MAX_CHARS:
-        text = text[:MAX_CHARS] + f"\n\n[Cut to the first {MAX_CHARS:,} characters.]"
-    return text
+        return text[:MAX_CHARS], True
+    return text, False

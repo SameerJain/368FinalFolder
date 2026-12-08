@@ -6,6 +6,8 @@ POST /  reads the pasted text or uploaded files, runs the review,
 POST /improve rewrites one resume section for the job.
 """
 
+import json
+
 from flask import Flask, render_template, request
 
 from file_reader import MAX_CHARS, clip_text, pick_text
@@ -89,16 +91,25 @@ def improve():
     model = request.form.get("model", "").strip() or DEFAULT_MODEL
     section = request.form.get("section", "Whole Resume")
 
+    review = None
+    raw_review = request.form.get("review_json", "")
+    if raw_review:
+        try:
+            review = json.loads(raw_review)
+        except (TypeError, ValueError):
+            review = None
+
     if not resume_text or not job_text:
         return _page(
             resume_text,
             job_text,
             model,
+            result=review,
             error="Please provide both a resume and a job description before rewriting a section.",
         )
 
     improvement = improve_section(section, resume_text, job_text, model)
-    return _page(resume_text, job_text, model, improvement=improvement)
+    return _page(resume_text, job_text, model, result=review, improvement=improvement)
 
 
 @app.errorhandler(413)

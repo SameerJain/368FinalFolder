@@ -61,12 +61,20 @@ input, textarea, select {
 select { cursor: pointer; }
 textarea { resize: vertical; min-height: 14rem; }
 input:hover, textarea:hover { border-color: var(--muted); }
-.counter {
-  margin-top: 6px; font-size: 13px; color: var(--muted);
-  text-align: right; font-variant-numeric: tabular-nums;
+.field-meta {
+  display: flex; align-items: baseline; justify-content: flex-end;
+  gap: 12px; margin-top: 6px;
 }
+.counter { font-size: 13px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 .counter.warn { color: var(--amber-ink); }
 .counter.limit { color: var(--red-ink); font-weight: 600; }
+.clear-field, .section-clear {
+  font: inherit; font-size: 13px; font-weight: 500;
+  color: var(--muted); background: none; border: 0; padding: 0;
+  cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+}
+.clear-field { margin-right: auto; }
+.clear-field:hover, .section-clear:hover { color: var(--green-ink); background: none; }
 .file-label { font-size: 14px; font-weight: 500; color: var(--muted); margin: 14px 0 6px; }
 input[type="file"] { border: 0; padding: 0; font-size: 14px; color: var(--muted); }
 input[type="file"]::file-selector-button {
@@ -101,6 +109,7 @@ button.is-loading { cursor: progress; opacity: 0.75; }
 /* Results */
 .results { margin-top: 56px; scroll-margin-top: 24px; }
 .results-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.head-actions { display: flex; align-items: center; gap: 14px; }
 .badge { font-size: 13px; font-weight: 650; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
 .badge.llm { color: var(--green-ink); background: var(--green-tint); }
 .badge.fallback { color: var(--amber-ink); background: var(--amber-tint); }

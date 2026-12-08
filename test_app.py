@@ -5,7 +5,9 @@
 Ollama is mocked out, so these run in a second without it.
 """
 
+import html
 import io
+import re
 import unittest
 import urllib.error
 from pathlib import Path
@@ -59,6 +61,53 @@ class AppTest(unittest.TestCase):
         page = self.client.get("/").get_data(as_text=True)
         self.assertEqual(page.count(f"up to {MAX_UPLOAD_MB} MB total"), 2)
         self.assertIn(f'data-max-upload-mb="{MAX_UPLOAD_MB}"', page)
+
+    @OLLAMA_DOWN
+    def test_review_has_clear_results_control(self, _mock):
+        page = self.post(resume_text="Python and Flask.", job_text="Need Python.")
+        self.assertIn('data-clear-section="results"', page)
+        self.assertIn("Clear results", page)
+        self.assertNotIn('data-clear-section="improve"', page)
+        self.assertIn('name="review_json"', page)
+
+    @OLLAMA_DOWN
+    def test_review_survives_a_rewrite_round_trip(self, _mock):
+        page = self.post(resume_text="Python and Flask.", job_text="Need Python and Docker.")
+        match = re.search(r'name="review_json" value="([^"]*)"', page)
+        self.assertIsNotNone(match)
+        review_json = html.unescape(match.group(1))
+        rewritten = self.client.post(
+            "/improve",
+            data={
+                "resume_text": "Python and Flask.",
+                "job_text": "Need Python and Docker.",
+                "model": "qwen3:4b",
+                "section": "Skills",
+                "review_json": review_json,
+            },
+        ).get_data(as_text=True)
+        self.assertIn("Match score", rewritten)
+        self.assertIn("Rewritten Skills", rewritten)
+
+    @OLLAMA_DOWN
+    def test_rewrite_has_clear_control_and_keeps_the_form(self, _mock):
+        page = self.client.post(
+            "/improve",
+            data={
+                "resume_text": "Python and Flask.",
+                "job_text": "Need Python.",
+                "model": "qwen3:4b",
+                "section": "Skills",
+            },
+        ).get_data(as_text=True)
+        self.assertIn('data-clear-section="rewrite"', page)
+        self.assertIn("Clear rewrite", page)
+        self.assertIn("Rewrite section", page)
+
+    def test_clear_buttons_are_present(self):
+        page = self.client.get("/").get_data(as_text=True)
+        self.assertIn('data-clear-for="resume_text"', page)
+        self.assertIn('data-clear-for="job_text"', page)
 
     def test_textareas_are_capped_at_the_character_limit(self):
         page = self.client.get("/").get_data(as_text=True)

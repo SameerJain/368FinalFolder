@@ -17,15 +17,19 @@
   <div class="two-col">
     <div>
       <label for="resume_text">Resume</label>
-      <textarea id="resume_text" name="resume_text" rows="14"
+      <textarea id="resume_text" name="resume_text" rows="14" data-max="{{ max_chars }}"
+        aria-describedby="resume_text-count"
         placeholder="Paste the resume text here, or choose a file below.">{{ resume_text }}</textarea>
+      <p class="counter" id="resume_text-count" data-counter-for="resume_text"></p>
       <label class="file-label" for="resume_file">Or upload the resume</label>
       <input id="resume_file" type="file" name="resume_file" accept=".txt,.pdf,.docx">
     </div>
     <div>
       <label for="job_text">Job description</label>
-      <textarea id="job_text" name="job_text" rows="14"
+      <textarea id="job_text" name="job_text" rows="14" data-max="{{ max_chars }}"
+        aria-describedby="job_text-count"
         placeholder="Paste the job description here, or choose a file below.">{{ job_text }}</textarea>
+      <p class="counter" id="job_text-count" data-counter-for="job_text"></p>
       <label class="file-label" for="job_file">Or upload the job description</label>
       <input id="job_file" type="file" name="job_file" accept=".txt,.pdf,.docx">
     </div>
@@ -190,6 +194,32 @@
     });
   }
 
+  const counters = document.querySelectorAll("[data-counter-for]");
+  const numberFormat = new Intl.NumberFormat();
+
+  function updateCounter(counter) {
+    const field = document.getElementById(counter.dataset.counterFor);
+    const max = Number(field.dataset.max);
+    const length = field.value.length;
+    const over = length > max;
+    const warn = length >= max * 0.9;
+    counter.textContent =
+      `${numberFormat.format(length)} / ${numberFormat.format(max)} characters` +
+      (over ? " — will be cut to the limit" : "");
+    counter.classList.toggle("warn", warn && !over);
+    counter.classList.toggle("over", over);
+  }
+
+  function updateAllCounters() {
+    counters.forEach(updateCounter);
+  }
+
+  counters.forEach((counter) => {
+    const field = document.getElementById(counter.dataset.counterFor);
+    field.addEventListener("input", () => updateCounter(counter));
+  });
+  updateAllCounters();
+
   window.addEventListener("pageshow", () => {
     reviewButton.disabled = false;
     reviewButton.textContent = "Review resume";
@@ -198,6 +228,7 @@
       improveButton.disabled = false;
       improveButton.textContent = "Rewrite section";
     }
+    updateAllCounters();
   });
 </script>
 {% endblock %}

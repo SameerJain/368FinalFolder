@@ -8,7 +8,7 @@ POST /improve rewrites one resume section for the job.
 
 from flask import Flask, render_template, request
 
-from file_reader import pick_text
+from file_reader import MAX_CHARS, pick_text
 from llm import DEFAULT_MODEL
 from reviewer import SECTIONS, analyze_resume, improve_section
 
@@ -26,6 +26,7 @@ def _page(resume_text="", job_text="", model=DEFAULT_MODEL, result=None, error=N
         error=error,
         sections=SECTIONS,
         improvement=improvement,
+        max_chars=MAX_CHARS,
     )
 
 

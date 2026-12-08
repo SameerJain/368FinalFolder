@@ -55,6 +55,10 @@ class AppTest(unittest.TestCase):
         self.assertIn("Could not reach Ollama", page)
         self.assertIn("docker", page.lower())
 
+    def test_textareas_are_capped_at_the_character_limit(self):
+        page = self.client.get("/").get_data(as_text=True)
+        self.assertEqual(page.count(f'maxlength="{file_reader.MAX_CHARS}"'), 2)
+
     def test_both_inputs_required(self):
         page = self.post(resume_text="Python developer", job_text="")
         self.assertIn("Please provide both", page)

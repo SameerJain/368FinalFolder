@@ -22,7 +22,7 @@
     <div>
       <label for="resume_text">Resume</label>
       <textarea id="resume_text" name="resume_text" rows="14" data-max="{{ max_chars }}"
-        aria-describedby="resume_text-count"
+        maxlength="{{ max_chars }}" aria-describedby="resume_text-count"
         placeholder="Paste the resume text here, or choose a file below.">{{ resume_text }}</textarea>
       <p class="counter" id="resume_text-count" data-counter-for="resume_text"></p>
       <label class="file-label" for="resume_file">Or upload the resume</label>
@@ -31,7 +31,7 @@
     <div>
       <label for="job_text">Job description</label>
       <textarea id="job_text" name="job_text" rows="14" data-max="{{ max_chars }}"
-        aria-describedby="job_text-count"
+        maxlength="{{ max_chars }}" aria-describedby="job_text-count"
         placeholder="Paste the job description here, or choose a file below.">{{ job_text }}</textarea>
       <p class="counter" id="job_text-count" data-counter-for="job_text"></p>
       <label class="file-label" for="job_file">Or upload the job description</label>
@@ -205,13 +205,13 @@
     const field = document.getElementById(counter.dataset.counterFor);
     const max = Number(field.dataset.max);
     const length = field.value.length;
-    const over = length > max;
-    const warn = length >= max * 0.9;
+    const atLimit = length >= max;
+    const warn = length >= max * 0.9 && !atLimit;
     counter.textContent =
       `${numberFormat.format(length)} / ${numberFormat.format(max)} characters` +
-      (over ? " — will be cut to the limit" : "");
-    counter.classList.toggle("warn", warn && !over);
-    counter.classList.toggle("over", over);
+      (atLimit ? " — limit reached" : "");
+    counter.classList.toggle("warn", warn);
+    counter.classList.toggle("limit", atLimit);
   }
 
   function updateAllCounters() {

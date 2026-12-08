@@ -52,8 +52,8 @@
       <p class="hint" id="model-hint">Any model you have pulled, e.g. qwen3:4b</p>
     </div>
     <div class="submit-row">
-      <p class="hint">A small local model can take a few minutes. Leave the page open.</p>
-      <button type="submit">Review resume</button>
+      <p class="hint" id="submit-hint" aria-live="polite">A small local model can take a few minutes. Leave the page open.</p>
+      <button type="submit" aria-describedby="submit-hint">Review resume</button>
     </div>
   </div>
 </form>
@@ -190,10 +190,14 @@
 <script>
   const reviewForm = document.getElementById("review-form");
   const reviewButton = reviewForm.querySelector("button[type=submit]");
+  const resumeText = document.getElementById("resume_text");
+  const jobText = document.getElementById("job_text");
+  const resumeFile = document.getElementById("resume_file");
+  const jobFile = document.getElementById("job_file");
+  const fileInputs = [resumeFile, jobFile];
 
   const uploadLimitMb = Number(reviewForm.dataset.maxUploadMb);
   const uploadLimitBytes = uploadLimitMb * 1024 * 1024;
-  const fileInputs = [document.getElementById("resume_file"), document.getElementById("job_file")];
   const uploadError = document.getElementById("upload-error");
 
   function formatMb(bytes) {
@@ -219,6 +223,24 @@
     return !over;
   }
 
+  const submitHint = document.getElementById("submit-hint");
+  const READY_HINT = "A small local model can take a few minutes. Leave the page open.";
+  const NEED_INPUT_HINT = "Add a resume and a job description to start.";
+
+  function hasInput(textarea, fileInput) {
+    return textarea.value.trim().length > 0 || fileInput.files.length > 0;
+  }
+
+  function updateSubmitState() {
+    const ready = hasInput(resumeText, resumeFile) && hasInput(jobText, jobFile);
+    reviewButton.disabled = !ready;
+    submitHint.textContent = ready ? READY_HINT : NEED_INPUT_HINT;
+  }
+
+  [resumeText, jobText].forEach((field) => field.addEventListener("input", updateSubmitState));
+  fileInputs.forEach((input) => input.addEventListener("change", updateSubmitState));
+  updateSubmitState();
+
   fileInputs.forEach((input) => input.addEventListener("change", uploadsValid));
 
   reviewForm.addEventListener("submit", (event) => {
@@ -229,6 +251,7 @@
     }
     reviewButton.disabled = true;
     reviewButton.textContent = "Reviewing...";
+    reviewButton.classList.add("is-loading");
   });
 
   const improveForm = document.getElementById("improve-form");
@@ -237,6 +260,7 @@
     improveForm.addEventListener("submit", () => {
       improveButton.disabled = true;
       improveButton.textContent = "Rewriting...";
+      improveButton.classList.add("is-loading");
     });
   }
 
@@ -267,13 +291,15 @@
   updateAllCounters();
 
   window.addEventListener("pageshow", () => {
-    reviewButton.disabled = false;
     reviewButton.textContent = "Review resume";
+    reviewButton.classList.remove("is-loading");
     if (improveForm) {
       const improveButton = improveForm.querySelector("button[type=submit]");
       improveButton.disabled = false;
       improveButton.textContent = "Rewrite section";
+      improveButton.classList.remove("is-loading");
     }
+    updateSubmitState();
     updateAllCounters();
     uploadsValid();
   });

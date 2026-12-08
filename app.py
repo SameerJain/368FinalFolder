@@ -12,8 +12,9 @@ from file_reader import MAX_CHARS, clip_text, pick_text
 from llm import DEFAULT_MODEL
 from reviewer import SECTIONS, analyze_resume, improve_section
 
+MAX_UPLOAD_MB = 5
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # both uploads together
+app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_MB * 1024 * 1024  # both uploads together
 
 
 def _page(
@@ -36,6 +37,7 @@ def _page(
         sections=SECTIONS,
         improvement=improvement,
         max_chars=MAX_CHARS,
+        max_upload_mb=MAX_UPLOAD_MB,
     )
 
 
@@ -101,7 +103,7 @@ def improve():
 
 @app.errorhandler(413)
 def upload_too_large(_error):
-    message = "The upload is over 5 MB. Try a smaller file or paste the text instead."
+    message = f"The upload is over {MAX_UPLOAD_MB} MB. Try a smaller file or paste the text instead."
     return _page(error=message), 413
 
 

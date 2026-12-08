@@ -15,7 +15,7 @@ import docx
 
 import file_reader
 import reviewer
-from app import app
+from app import MAX_UPLOAD_MB, app
 
 HERE = Path(__file__).resolve().parent
 OLLAMA_DOWN = patch("reviewer.generate_json", side_effect=urllib.error.URLError("down"))
@@ -54,6 +54,11 @@ class AppTest(unittest.TestCase):
         self.assertIn("No LLM", page)
         self.assertIn("Could not reach Ollama", page)
         self.assertIn("docker", page.lower())
+
+    def test_upload_limit_is_shown(self):
+        page = self.client.get("/").get_data(as_text=True)
+        self.assertEqual(page.count(f"up to {MAX_UPLOAD_MB} MB total"), 2)
+        self.assertIn(f'data-max-upload-mb="{MAX_UPLOAD_MB}"', page)
 
     def test_textareas_are_capped_at_the_character_limit(self):
         page = self.client.get("/").get_data(as_text=True)

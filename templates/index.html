@@ -17,7 +17,7 @@
 <p class="notice warning" role="status">{{ warning }}</p>
 {% endif %}
 
-<form id="review-form" class="panel" action="{{ url_for('index') }}#results" method="post" enctype="multipart/form-data">
+<form id="review-form" class="panel" data-max-upload-mb="{{ max_upload_mb }}" action="{{ url_for('index') }}#results" method="post" enctype="multipart/form-data">
   <div class="two-col">
     <div>
       <label for="resume_text">Resume</label>
@@ -26,7 +26,9 @@
         placeholder="Paste the resume text here, or choose a file below.">{{ resume_text }}</textarea>
       <p class="counter" id="resume_text-count" data-counter-for="resume_text"></p>
       <label class="file-label" for="resume_file">Or upload the resume</label>
-      <input id="resume_file" type="file" name="resume_file" accept=".txt,.pdf,.docx">
+      <input id="resume_file" type="file" name="resume_file" accept=".txt,.pdf,.docx"
+        aria-describedby="resume_file-hint upload-error">
+      <p class="hint file-hint" id="resume_file-hint">.txt, .pdf or .docx · up to {{ max_upload_mb }} MB total</p>
     </div>
     <div>
       <label for="job_text">Job description</label>
@@ -35,9 +37,13 @@
         placeholder="Paste the job description here, or choose a file below.">{{ job_text }}</textarea>
       <p class="counter" id="job_text-count" data-counter-for="job_text"></p>
       <label class="file-label" for="job_file">Or upload the job description</label>
-      <input id="job_file" type="file" name="job_file" accept=".txt,.pdf,.docx">
+      <input id="job_file" type="file" name="job_file" accept=".txt,.pdf,.docx"
+        aria-describedby="job_file-hint upload-error">
+      <p class="hint file-hint" id="job_file-hint">.txt, .pdf or .docx · up to {{ max_upload_mb }} MB total</p>
     </div>
   </div>
+
+  <p class="field-error" id="upload-error" role="alert" hidden></p>
 
   <div class="form-footer">
     <div class="model-field">
@@ -184,7 +190,43 @@
 <script>
   const reviewForm = document.getElementById("review-form");
   const reviewButton = reviewForm.querySelector("button[type=submit]");
-  reviewForm.addEventListener("submit", () => {
+
+  const uploadLimitMb = Number(reviewForm.dataset.maxUploadMb);
+  const uploadLimitBytes = uploadLimitMb * 1024 * 1024;
+  const fileInputs = [document.getElementById("resume_file"), document.getElementById("job_file")];
+  const uploadError = document.getElementById("upload-error");
+
+  function formatMb(bytes) {
+    return (bytes / (1024 * 1024)).toFixed(1);
+  }
+
+  function uploadsValid() {
+    const files = fileInputs.map((input) => input.files[0]).filter(Boolean);
+    const total = files.reduce((sum, file) => sum + file.size, 0);
+    const over = total > uploadLimitBytes;
+    let message = "";
+    if (over) {
+      message = files.length === 1
+        ? `That file is ${formatMb(total)} MB. The limit is ${uploadLimitMb} MB — choose a smaller file or paste the text instead.`
+        : `The two files total ${formatMb(total)} MB. The limit is ${uploadLimitMb} MB — choose smaller files or paste the text instead.`;
+    }
+    uploadError.textContent = message;
+    uploadError.hidden = !over;
+    fileInputs.forEach((input) => {
+      if (over) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+    });
+    return !over;
+  }
+
+  fileInputs.forEach((input) => input.addEventListener("change", uploadsValid));
+
+  reviewForm.addEventListener("submit", (event) => {
+    if (!uploadsValid()) {
+      event.preventDefault();
+      fileInputs[0].focus();
+      return;
+    }
     reviewButton.disabled = true;
     reviewButton.textContent = "Reviewing...";
   });
@@ -233,6 +275,7 @@
       improveButton.textContent = "Rewrite section";
     }
     updateAllCounters();
+    uploadsValid();
   });
 </script>
 {% endblock %}

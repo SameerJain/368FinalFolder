@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 import docx
 
+import file_reader
 import reviewer
 from app import app
 
@@ -79,6 +80,12 @@ class AppTest(unittest.TestCase):
         self.assertIn('<meter min="0" max="100" value="67"', page)
 
     @OLLAMA_DOWN
+    def test_long_input_warns_and_keeps_text_clean(self, _mock):
+        page = self.post(resume_text="x" * (file_reader.MAX_CHARS + 500), job_text="Need Python.")
+        self.assertIn("longer than 12,000 characters", page)
+        self.assertNotIn("[Cut to the first", page)
+
+    @OLLAMA_DOWN
     def test_docx_table_text_is_read(self, _mock):
         document = docx.Document()
         document.add_paragraph("Jane Doe")
@@ -88,6 +95,16 @@ class AppTest(unittest.TestCase):
         buffer.seek(0)
         page = self.post(job_text="Flask developer", resume_text="", resume_file=(buffer, "resume.docx"))
         self.assertIn("Skills: Flask", page)
+
+
+class FileReaderTest(unittest.TestCase):
+    def test_short_text_is_not_cut(self):
+        self.assertEqual(file_reader.clip_text("hello"), ("hello", False))
+
+    def test_long_text_is_cut_and_reported(self):
+        text, cut = file_reader.clip_text("x" * (file_reader.MAX_CHARS + 5))
+        self.assertTrue(cut)
+        self.assertEqual(len(text), file_reader.MAX_CHARS)
 
 
 class ReviewerTest(unittest.TestCase):

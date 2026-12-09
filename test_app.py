@@ -7,6 +7,7 @@ Ollama is mocked out, so these run in a second without it.
 
 import html
 import io
+import json
 import re
 import unittest
 import urllib.error
@@ -16,6 +17,7 @@ from unittest.mock import patch
 import docx
 
 import file_reader
+import llm
 import reviewer
 from app import MAX_UPLOAD_MB, app
 
@@ -165,6 +167,15 @@ class FileReaderTest(unittest.TestCase):
         self.assertEqual(len(text), file_reader.MAX_CHARS)
 
 
+class LlmTest(unittest.TestCase):
+    def test_pasted_and_uploaded_text_reach_the_model_the_same_way(self):
+        with patch("llm.urllib.request.urlopen") as urlopen:
+            urlopen.return_value.__enter__.return_value.read.return_value = b'{"response": "{}"}'
+            llm.generate_json("qwen3:4b", "system", "line one\r\nline two", {})
+        sent = json.loads(urlopen.call_args.args[0].data)
+        self.assertEqual(sent["prompt"], "line one\nline two")
+
+
 class ReviewerTest(unittest.TestCase):
     def test_skills_are_checked_against_the_resume(self):
         reply = {
@@ -210,9 +221,9 @@ class ReviewerTest(unittest.TestCase):
         self.assertEqual(result["missing_skills"], ["AWS", "Python", "Code review"])
 
     def test_rewrite_warns_about_skills_and_numbers_not_on_the_resume(self):
-        reply = {"improved": "Built Flask apps in Python with Docker for 500 users over 3.6 years.",
+        reply = {"improved": "Built Flask apps in Python with Docker for 500 users on 200 TB over 3.6 years.",
                  "why": "Reworded.", "keywords": []}
-        form = {"resume_text": "Built Python Flask apps for 300 users. GPA 3.6",
+        form = {"resume_text": "Built Python Flask apps for 300 users on 200TB of storage. GPA 3.6",
                 "job_text": "Need Docker.", "section": "Skills"}
         with patch("reviewer.generate_json", return_value=reply):
             page = app.test_client().post("/improve", data=form).get_data(as_text=True)

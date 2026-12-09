@@ -33,7 +33,9 @@ def generate_json(model, system, prompt, schema, timeout=600):
     body = json.dumps({
         "model": model,
         "system": system,
-        "prompt": prompt,
+        # Browsers send pasted text with \r\n, files usually have \n. In our tests
+        # that difference alone moved a score from 60 to 75, so use one style.
+        "prompt": prompt.replace("\r\n", "\n"),
         "stream": False,
         "format": schema,
         # qwen3 "thinks" for minutes before answering unless this is off.

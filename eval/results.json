@@ -1,0 +1,326 @@
+{
+  "model": "qwen3:4b",
+  "reviews": [
+    {
+      "name": "1 IT veteran vs software intern",
+      "seconds": 206,
+      "model_reply": {
+        "matching_skills": [
+          {
+            "skill": "Python",
+            "evidence": "Red Hat Enterprise Linux installation and hardening"
+          },
+          {
+            "skill": "Code review",
+            "evidence": "Supervised 5 external computer consultants and vendors"
+          }
+        ],
+        "missing_skills": [
+          "PostgreSQL",
+          "SQLAlchemy",
+          "GraphQL API",
+          "Next.js",
+          "TypeScript",
+          "Kubernetes",
+          "AWS",
+          "Infrastructure as code"
+        ],
+        "experience": "The candidate has experience managing accreditation efforts for major department modernization projects and designing, building, and deploying enterprise network solutions.",
+        "match_score": 20,
+        "overall": "The resume shows some relevant experience in system design and deployment but lacks specific technical skills required for the software engineering internship, such as Python, TypeScript, and cloud infrastructure. The candidate's background in enterprise systems and accreditation processes is somewhat transferable but does not align well with the modern software stack described in the job description.",
+        "recommendations": [
+          "Highlight specific projects where the candidate used Python or similar languages for system automation",
+          "Add a brief mention of any coursework or projects related to cloud infrastructure or DevOps practices",
+          "Include a line about participating in code reviews to address the 'code review' requirement"
+        ],
+        "keywords": [
+          "PostgreSQL",
+          "SQLAlchemy",
+          "GraphQL API",
+          "Next.js",
+          "TypeScript",
+          "Kubernetes",
+          "AWS",
+          "Infrastructure as code"
+        ]
+      },
+      "shown": {
+        "matching_skills": [],
+        "missing_skills": [
+          "PostgreSQL",
+          "SQLAlchemy",
+          "GraphQL API",
+          "Next.js",
+          "TypeScript",
+          "Kubernetes",
+          "AWS",
+          "Infrastructure as code",
+          "Python",
+          "Code review"
+        ],
+        "experience": "The candidate has experience managing accreditation efforts for major department modernization projects and designing, building, and deploying enterprise network solutions.",
+        "match_score": 20,
+        "overall": "The resume shows some relevant experience in system design and deployment but lacks specific technical skills required for the software engineering internship, such as Python, TypeScript, and cloud infrastructure. The candidate's background in enterprise systems and accreditation processes is somewhat transferable but does not align well with the modern software stack described in the job description.",
+        "recommendations": [
+          "Highlight specific projects where the candidate used Python or similar languages for system automation",
+          "Add a brief mention of any coursework or projects related to cloud infrastructure or DevOps practices",
+          "Include a line about participating in code reviews to address the 'code review' requirement"
+        ],
+        "keywords": [
+          "PostgreSQL",
+          "SQLAlchemy",
+          "GraphQL API",
+          "Next.js",
+          "TypeScript",
+          "Kubernetes",
+          "AWS",
+          "Infrastructure as code"
+        ],
+        "score_note": "This is the model's own 0-100 guess at how well the resume fits the job, using the scale in its instructions. It is not a validated probability of getting hired: small changes to the wording can move it, and the model can misread or overlook parts of the resume.",
+        "llm_used": true
+      },
+      "resume": "sample_resume.txt",
+      "job": "sample_job.txt",
+      "expected": "Weak. Different field and no programming on the resume."
+    },
+    {
+      "name": "2 backend student vs backend intern",
+      "seconds": 101,
+      "model_reply": {
+        "matching_skills": [
+          {
+            "skill": "Python",
+            "evidence": "Python"
+          },
+          {
+            "skill": "Flask",
+            "evidence": "Flask REST API"
+          },
+          {
+            "skill": "SQL",
+            "evidence": "PostgreSQL queries"
+          },
+          {
+            "skill": "Git",
+            "evidence": "reviewed teammates' pull requests on GitHub"
+          }
+        ],
+        "missing_skills": [
+          "Docker",
+          "automated tests"
+        ],
+        "experience": "Software Engineering Intern at Campus IT Office where built a Flask REST API for room booking used by 300 students a week.",
+        "match_score": 60,
+        "overall": "The resume shows strong alignment with the required skills for this internship, particularly in Python, Flask, SQL, and Git. The biggest strength is the hands-on experience building a functional REST API with real-world usage. The biggest gap is the lack of explicit Docker experience and automated testing beyond basic pytest usage.",
+        "recommendations": [
+          "Highlight Docker experience by adding a specific example of using Docker for deployment",
+          "Clarify that pytest tests were used for automated testing to meet the preferred skill",
+          "Add a brief mention of AWS experience if applicable"
+        ],
+        "keywords": [
+          "AWS"
+        ]
+      },
+      "shown": {
+        "matching_skills": [
+          {
+            "skill": "Python",
+            "evidence": "Python"
+          },
+          {
+            "skill": "Flask",
+            "evidence": "Flask REST API"
+          },
+          {
+            "skill": "SQL",
+            "evidence": "PostgreSQL queries"
+          },
+          {
+            "skill": "Git",
+            "evidence": "reviewed teammates' pull requests on GitHub"
+          },
+          {
+            "skill": "Docker",
+            "evidence": "Docker"
+          }
+        ],
+        "missing_skills": [
+          "automated tests"
+        ],
+        "experience": "Software Engineering Intern at Campus IT Office where built a Flask REST API for room booking used by 300 students a week.",
+        "match_score": 60,
+        "overall": "The resume shows strong alignment with the required skills for this internship, particularly in Python, Flask, SQL, and Git. The biggest strength is the hands-on experience building a functional REST API with real-world usage. The biggest gap is the lack of explicit Docker experience and automated testing beyond basic pytest usage.",
+        "recommendations": [
+          "Highlight Docker experience by adding a specific example of using Docker for deployment",
+          "Clarify that pytest tests were used for automated testing to meet the preferred skill",
+          "Add a brief mention of AWS experience if applicable"
+        ],
+        "keywords": [
+          "AWS"
+        ],
+        "score_note": "This is the model's own 0-100 guess at how well the resume fits the job, using the scale in its instructions. It is not a validated probability of getting hired: small changes to the wording can move it, and the model can misread or overlook parts of the resume.",
+        "llm_used": true
+      },
+      "resume": "student_backend_resume.txt",
+      "job": "backend_intern_job.txt",
+      "expected": "Strong. Every required skill is there; only AWS is missing."
+    },
+    {
+      "name": "3 statistics student vs data analyst intern",
+      "seconds": 110,
+      "model_reply": {
+        "matching_skills": [
+          {
+            "skill": "SQL",
+            "evidence": "SQL (MySQL, from coursework)"
+          },
+          {
+            "skill": "Tableau",
+            "evidence": "Built a Tableau dashboard of application trends that the admissions director reviews each month."
+          }
+        ],
+        "missing_skills": [
+          "Power BI",
+          "Power Query",
+          "SQL Server",
+          "Snowflake"
+        ],
+        "experience": "Student Data Assistant at University Admissions Office (Sep 2025 - present) where they clean applicant data in Excel, build Tableau dashboards, and write weekly summaries.",
+        "match_score": 50,
+        "overall": "The resume shows strong foundational skills in SQL and Tableau, which align with the job's core requirements for data analysis and dashboarding. However, the lack of Power BI experience and specific data validation skills is a significant gap. The candidate's coursework in statistics and data projects demonstrate analytical ability but fall short of the required data reconciliation and root cause analysis.",
+        "recommendations": [
+          "Highlight the SQL coursework experience with specific examples of data validation from the bike share project",
+          "Add a brief note about data quality checks performed during the bike share analysis",
+          "Include a sentence about translating findings into actionable insights from the bike share report",
+          "Consider adding a short project description that shows data reconciliation"
+        ],
+        "keywords": [
+          "Power BI",
+          "Power Query",
+          "SQL Server",
+          "Snowflake",
+          "Data reconciliation",
+          "Root cause analysis"
+        ]
+      },
+      "shown": {
+        "matching_skills": [
+          {
+            "skill": "SQL",
+            "evidence": "SQL (MySQL, from coursework)"
+          },
+          {
+            "skill": "Tableau",
+            "evidence": "Built a Tableau dashboard of application trends that the admissions director reviews each month."
+          }
+        ],
+        "missing_skills": [
+          "Power BI",
+          "Power Query",
+          "SQL Server",
+          "Snowflake"
+        ],
+        "experience": "Student Data Assistant at University Admissions Office (Sep 2025 - present) where they clean applicant data in Excel, build Tableau dashboards, and write weekly summaries.",
+        "match_score": 50,
+        "overall": "The resume shows strong foundational skills in SQL and Tableau, which align with the job's core requirements for data analysis and dashboarding. However, the lack of Power BI experience and specific data validation skills is a significant gap. The candidate's coursework in statistics and data projects demonstrate analytical ability but fall short of the required data reconciliation and root cause analysis.",
+        "recommendations": [
+          "Highlight the SQL coursework experience with specific examples of data validation from the bike share project",
+          "Add a brief note about data quality checks performed during the bike share analysis",
+          "Include a sentence about translating findings into actionable insights from the bike share report",
+          "Consider adding a short project description that shows data reconciliation"
+        ],
+        "keywords": [
+          "Power BI",
+          "Power Query",
+          "SQL Server",
+          "Snowflake",
+          "Data reconciliation",
+          "Root cause analysis"
+        ],
+        "score_note": "This is the model's own 0-100 guess at how well the resume fits the job, using the scale in its instructions. It is not a validated probability of getting hired: small changes to the wording can move it, and the model can misread or overlook parts of the resume.",
+        "llm_used": true
+      },
+      "resume": "stats_student_resume.txt",
+      "job": "data_analyst_job.txt",
+      "expected": "Medium. SQL, Excel and Python yes; Power BI no (Tableau instead)."
+    },
+    {
+      "name": "4 store manager vs ML intern",
+      "seconds": 88,
+      "model_reply": {
+        "matching_skills": [
+          {
+            "skill": "Python",
+            "evidence": "wrote small practice scripts"
+          }
+        ],
+        "missing_skills": [
+          "NumPy",
+          "pandas",
+          "PyTorch",
+          "ML frameworks",
+          "recommendation systems",
+          "data pipelines",
+          "model evaluation"
+        ],
+        "experience": "Completed a free online 'Intro to Python' course and wrote small practice scripts.",
+        "match_score": 20,
+        "overall": "The resume shows basic Python experience but lacks any ML, data pipeline, or recommendation system skills. The biggest strength is the Python practice scripts, but the biggest gap is the absence of hands-on ML or data engineering experience.",
+        "recommendations": [
+          "Highlight the Python practice scripts as a foundation for ML projects",
+          "Take a course on PyTorch or scikit-learn to gain hands-on experience",
+          "Work on a small recommendation system project using Python and public datasets"
+        ],
+        "keywords": [
+          "PyTorch",
+          "scikit-learn",
+          "data pipelines",
+          "model evaluation",
+          "recommendation systems",
+          "feature engineering",
+          "user interaction data"
+        ]
+      },
+      "shown": {
+        "matching_skills": [
+          {
+            "skill": "Python",
+            "evidence": "Python"
+          }
+        ],
+        "missing_skills": [
+          "NumPy",
+          "pandas",
+          "PyTorch",
+          "ML frameworks",
+          "recommendation systems",
+          "data pipelines",
+          "model evaluation"
+        ],
+        "experience": "Completed a free online 'Intro to Python' course and wrote small practice scripts.",
+        "match_score": 20,
+        "overall": "The resume shows basic Python experience but lacks any ML, data pipeline, or recommendation system skills. The biggest strength is the Python practice scripts, but the biggest gap is the absence of hands-on ML or data engineering experience.",
+        "recommendations": [
+          "Highlight the Python practice scripts as a foundation for ML projects",
+          "Take a course on PyTorch or scikit-learn to gain hands-on experience",
+          "Work on a small recommendation system project using Python and public datasets"
+        ],
+        "keywords": [
+          "PyTorch",
+          "scikit-learn",
+          "data pipelines",
+          "model evaluation",
+          "recommendation systems",
+          "feature engineering",
+          "user interaction data"
+        ],
+        "score_note": "This is the model's own 0-100 guess at how well the resume fits the job, using the scale in its instructions. It is not a validated probability of getting hired: small changes to the wording can move it, and the model can misread or overlook parts of the resume.",
+        "llm_used": true
+      },
+      "resume": "retail_manager_resume.txt",
+      "job": "ml_intern_job.txt",
+      "expected": "Very weak. Career change with one intro Python course and no ML."
+    }
+  ],
+  "rewrites": []
+}

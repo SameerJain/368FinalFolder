@@ -1,0 +1,18 @@
+Synthetic resume written for class testing. Not a real person.
+
+Jordan Lee - B.S. Statistics, minor in Economics, State University (expected May 2027)
+
+Skills: Excel (pivot tables, VLOOKUP), Python (pandas, matplotlib), SQL (MySQL, from coursework), Tableau, R
+
+Experience
+Student Data Assistant, University Admissions Office (Sep 2025 - present)
+- Clean the weekly applicant export in Excel and flag duplicate or missing records.
+- Built a Tableau dashboard of application trends that the admissions director reviews each month.
+- Write short summaries of what changed week to week for the staff meeting.
+
+Sales Associate, Target (Summer 2024)
+- Helped customers, restocked shelves, and handled returns at the service desk.
+
+Projects
+- Bike share trends (course project): analyzed 10 years of city bike share trips with pandas,
+  found the seasonal and weekday peaks, and wrote a 6 page report with charts.

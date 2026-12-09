@@ -1,0 +1,30 @@
+Source: public internship posting by Centene (jobs.centene.com),
+retrieved December 2026. Trimmed to role-relevant sections for class testing.
+URL: https://jobs.centene.com/us/en/jobs/1667793/data-analyst-undergraduate-summer-intern/
+
+---
+
+Data Analyst Undergraduate Summer Intern (Remote), Centene, EBOS team
+
+Support the Enterprise Business Operations Services team by analyzing and
+validating data, identifying trends, and developing reporting for operational
+and business decisions in a managed-care environment.
+
+WHAT YOU'LL WORK ON
+- Use SQL to analyze, validate, and reconcile data across multiple sources
+- Develop and maintain Power BI dashboards and reports for trends and performance
+- Identify data quality issues and help find root causes
+- Analyze datasets to uncover trends; translate findings into actionable insights
+- Document findings, data issues, and recommended solutions
+- Support ad hoc reporting requests; help automate recurring reporting
+
+EDUCATION & EXPERIENCE
+- Enrolled in Data Analytics, Data Science, Business Analytics, Info Systems,
+  Computer Science, Statistics, Math, or related field
+- Working knowledge of SQL and Power BI
+- Exposure to Excel, Power Query, Python, SQL Server, or Snowflake is a plus
+
+PREFERRED SKILLS
+- Strong analytical and problem-solving abilities; attention to detail
+- Curiosity: question data and investigate discrepancies
+- Clear written and verbal communication; work independently and with teams

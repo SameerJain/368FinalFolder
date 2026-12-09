@@ -1,0 +1,16 @@
+Synthetic resume written for class testing. Not a real person.
+
+Priya Shah - Computer Science student, State University (B.S. expected Dec 2027)
+
+Skills: JavaScript, TypeScript, React, HTML, CSS, Figma, Git, basic Node.js
+
+Experience
+Web Developer (part time), Campus Library (Jan 2026 - present)
+- Rebuilt the library hours and room pages in React.
+- Fixed color contrast and keyboard navigation problems found in an accessibility review.
+- Turned a designer's Figma mockups into pages and walked staff through each change.
+
+Projects
+- Habit tracker: React and Firebase web app, deployed on Vercel, used by about 40 classmates.
+- Hackathon (24 hours, team of 3): built the chat screen for a study helper that sent
+  questions to an LLM API and showed the answers.

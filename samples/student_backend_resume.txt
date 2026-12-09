@@ -1,0 +1,14 @@
+Synthetic resume written for class testing. Not a real person.
+
+Alex Kim - Computer Science student, State University (B.S. expected May 2027), GPA 3.6
+
+Skills: Python, Flask, SQL (PostgreSQL), Git, Docker, HTML, CSS, JavaScript, pytest
+
+Experience
+Software Engineering Intern, Campus IT Office (Jun 2026 - Aug 2026)
+- Built a Flask REST API in Python for room booking used by 300 students a week.
+- Wrote PostgreSQL queries and migrations; added pytest tests that raised coverage from 40% to 75%.
+- Packaged the service with Docker and reviewed teammates' pull requests on GitHub.
+
+Projects
+- Study Buddy: Flask + SQLite web app that matches classmates by course schedule.

@@ -1,0 +1,7 @@
+Synthetic job description written for class testing.
+
+Backend Software Engineering Intern (Summer 2027)
+We are looking for a student to help build internal web services.
+Required: Python; experience with a web framework such as Flask or Django; SQL databases; Git.
+Preferred: Docker; writing automated tests; experience with AWS.
+You will build REST APIs, write tests, and take part in code reviews.

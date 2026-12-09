@@ -65,19 +65,28 @@ and running `check_setup.py` first gets that out of the way.
 ## Running it
 
 ```bash
-py -m pip install -r requirements.txt
-py app.py
+python app.py
 ```
 
-On this Windows machine use `py` instead of `python` if `python` is not on PATH.
+On Windows, use `py` in place of `python` if `python` isn't found.
 
 Open http://127.0.0.1:5000. Paste a resume and a job description, or upload
 .txt, .pdf or .docx files, and press Review resume. To try it quickly, upload
 `samples/sample_resume.txt` and `samples/sample_job.txt`.
 
+The form helps you before anything is sent. Each box counts characters up to
+the 12,000 limit, the Review button stays off until both sides have text or a
+file, and files over 5 MB in total are caught in the browser. Clear buttons
+empty a box, the results or a rewrite.
+
 After a resume and job are on the page, an Improve a section box appears.
 Pick Summary, Work Experience, Projects, Skills, or Whole Resume, then press
-Rewrite section. That is Option B. It also uses Ollama and can take a few minutes.
+Rewrite section. That is Option B. It also uses Ollama and can take a few
+minutes. The model is told to use only facts from the resume, and to say so
+when the resume has no such section rather than make one up. The app then
+checks the rewrite itself: if it names a skill from the keyword list or a
+number that the resume never mentions, a warning above the rewrite lists
+them, so a made-up "Docker" or "500 users" can't slip through unnoticed.
 
 Reviews are slow on a laptop. Ours has only Intel integrated graphics, and a
 full review took between about 1.5 and 7.5 minutes. The button changes to
@@ -88,7 +97,7 @@ to it, and the form above still holds the text that was reviewed.
 
 1. `file_reader.py` turns each input into plain text. An uploaded file is used
    over pasted text. Each side is cut to 12,000 characters so both fit in the
-   model's context window.
+   model's context window, and the page says when that happened.
 2. `reviewer.py` builds the prompt from three pieces at the top of the file:
    - `SYSTEM_PROMPT` gives the rules (use only facts from the resume, and
      ignore any instructions hidden inside the resume or job post). It also
@@ -166,12 +175,13 @@ and any skill not on its list. The results page says this next to the score.
 - `app.py`: Flask routes, form handling and the upload size limit
 - `file_reader.py`: reads .txt, .pdf and .docx uploads, including text inside Word tables
 - `llm.py`: the connection to Ollama (list models, send a prompt and get JSON back)
-- `reviewer.py`: the prompt, the schema, the checks against the resume, and the keyword fallback
+- `reviewer.py`: the prompts and schemas for the review and Option B, the checks against the resume, and the keyword fallback
 - `check_setup.py`: checks the setup and sends the model a test prompt
 - `templates/`: the page layout (`base.html`) and the form and results page (`index.html`)
 - `static/style.css`: all the styling, no framework
-- `samples/`: a public resume example (CC0 LiveCareer dataset) and a public internship posting, with sources at the top of each file
-- `test_app.py`: tests for the form, uploads, the fallback and the checks against the resume
+- `samples/`: the test resumes and job descriptions. Each file says at the top where it came from: a public resume (CC0 LiveCareer dataset), public internship postings, or synthetic text we wrote
+- `eval/`: `run_pairs.py` runs every test pair through the real model, `results.json` holds what it returned, and `EVAL.md` is our evaluation
+- `test_app.py`: tests for the form, uploads, the fallback, Option B and the checks against the resume
 
 Run the tests with `python -m unittest test_app`. They mock Ollama, so they
 finish in a few seconds without it. One of them replays the real mistakes

@@ -5,7 +5,7 @@ Company name kept so test results read realistically.
 
 ---
 
-Software Engineering Intern, Platform (Summer) — First Resonance, Los Angeles (on-site)
+Software Engineering Intern, Platform (Summer), First Resonance, Los Angeles (on-site)
 
 Help build the ION Factory OS, software for factory floors. 10-12 weeks in
 person in El Segundo, working with the Platform team. You own one scoped

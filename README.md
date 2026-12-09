@@ -334,8 +334,8 @@ sends anything off the computer it runs on.
 - Milestone 3 is done. Option B is in the app, and the app warns when a
   rewrite names a skill or number the resume doesn't have. We tested five
   pairs plus consistency runs and three rewrites.
-- Still to do for Milestone 4: the technical report PDF, the three
-  individual contribution statements, and the source code ZIP.
+- Milestone 4 is done. The technical report, the three individual
+  contribution statements and this source code were submitted on UBLearns.
 
 ## Roles
 

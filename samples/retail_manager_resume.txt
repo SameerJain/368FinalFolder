@@ -1,0 +1,17 @@
+Synthetic resume written for class testing. Not a real person.
+
+Sam Rivera - Store Manager looking to move into tech
+
+Experience
+Store Manager, Corner Market Grocery (2019 - present)
+- Manage a team of 12 and build the weekly shift schedule.
+- Track weekly sales in Excel and spot slow-moving products.
+- Cut spoiled stock by 15% by adjusting orders based on the sales reports.
+- Train new hires on the point-of-sale system.
+
+Shift Lead, Corner Market Grocery (2016 - 2019)
+- Opened and closed the store and counted the registers.
+
+Education
+Associate degree in Business Administration, County Community College (2018)
+Completed a free online "Intro to Python" course (2026) and wrote small practice scripts.

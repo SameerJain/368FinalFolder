@@ -1,0 +1,15 @@
+Synthetic resume written for class testing. Not a real person.
+Same facts as student_backend_resume.txt in different words, to test consistency.
+
+Alex Kim | CS major, State University | graduating May 2027 | GPA 3.6
+
+Technical skills: PostgreSQL and SQL, Python, Flask, Docker, Git, pytest, JavaScript, HTML, CSS
+
+Work
+Campus IT Office, Software Engineering Intern, summer 2026
+- Developed a room booking REST API with Python and Flask that about 300 students use each week.
+- Raised test coverage from 40% to 75% by adding pytest tests; wrote the PostgreSQL migrations and queries.
+- Containerized the service with Docker and reviewed pull requests from teammates on GitHub.
+
+Projects
+- Study Buddy, a Flask and SQLite app that pairs classmates who share a course schedule.

@@ -209,6 +209,15 @@ class ReviewerTest(unittest.TestCase):
         self.assertEqual(result["matching_skills"], [])
         self.assertEqual(result["missing_skills"], ["AWS", "Python", "Code review"])
 
+    def test_rewrite_warns_about_skills_and_numbers_not_on_the_resume(self):
+        reply = {"improved": "Built Flask apps in Python with Docker for 500 users over 3.6 years.",
+                 "why": "Reworded.", "keywords": []}
+        form = {"resume_text": "Built Python Flask apps for 300 users. GPA 3.6",
+                "job_text": "Need Docker.", "section": "Skills"}
+        with patch("reviewer.generate_json", return_value=reply):
+            page = app.test_client().post("/improve", data=form).get_data(as_text=True)
+        self.assertIn("docker, 500, which the resume does not", page)
+
 
 if __name__ == "__main__":
     unittest.main()

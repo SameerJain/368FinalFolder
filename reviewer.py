@@ -265,9 +265,10 @@ def _not_on_resume(rewrite, resume_text):
     The prompt forbids inventing anything, but a small model still might, so
     the page warns about these. Numbers catch made-up results like "500 users".
     """
-    resume = _plain(resume_text)
-    terms = find_skills(rewrite) + re.findall(r"\d+(?:\.\d+)?", rewrite)
-    return [t for t in dict.fromkeys(terms) if _plain(t) not in resume]
+    number = r"\d+(?:\.\d+)?"  # also finds the 200 in "200TB"
+    on_resume = set(find_skills(resume_text)) | set(re.findall(number, resume_text))
+    terms = find_skills(rewrite) + re.findall(number, rewrite)
+    return [t for t in dict.fromkeys(terms) if t not in on_resume]
 
 
 def improve_section(section, resume_text, job_text, model=DEFAULT_MODEL):
